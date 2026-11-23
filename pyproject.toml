@@ -1,0 +1,50 @@
+# P5: Modelo de propensão a pagamento, do dado ao serviço.
+#
+# Prevê quais contratos de uma carteira de cobrança vão pagar nos próximos
+# 30 dias, para a operação acionar primeiro quem tem mais chance. A base vem
+# do P1 (dados simulados), com as variáveis montadas no ponto do tempo.
+
+[project]
+name = "propensao-pagamento"
+version = "1.0.0"
+description = "P5: propensão a pagamento com MLOps, API e monitoramento de drift"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "shared",
+    "mis-credito",
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "scikit-learn>=1.5",
+    "lightgbm>=4.5",
+    "mlflow-skinny>=2.17",
+    # O MLflow guarda as execuções em SQLite e precisa do alembic para criar o esquema.
+    "alembic>=1.13",
+    "joblib>=1.4",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+    "typer>=0.15",
+    "rich>=13.9",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.27"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/propensao"]
+
+[tool.uv.sources]
+shared = { workspace = true }
+mis-credito = { workspace = true }
+
+[tool.coverage.run]
+source_pkgs = ["propensao"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
