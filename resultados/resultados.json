@@ -1,0 +1,95 @@
+{
+  "dados": "simulados (base do P1)",
+  "diferenca_de_auc_para_a_regra": {
+    "ic95_alto": 0.06502744570874305,
+    "ic95_baixo": 0.053372319199282175,
+    "pontual": 0.059180875602058425
+  },
+  "importancia_shap": {
+    "acionamentos_30d": 0.0023031862764351352,
+    "acionamentos_90d": 0.00897055613577939,
+    "acordos_antes": 0.027057707397663777,
+    "canal_mais_usado": 0.004825459237578397,
+    "cpc_90d": 0.006732580187165123,
+    "dias_de_atraso_no_corte": 0.0349018202688985,
+    "dias_desde_ultimo_contato": 0.03775373493336202,
+    "dias_desde_ultimo_pagamento": 0.4810447706011083,
+    "faixa_de_atraso": 0.011790472844636366,
+    "pagamentos_90d": 0.13007263519664414,
+    "parcelas_em_aberto": 0.19145397307376708,
+    "produto": 0.003738283322742784,
+    "promessas_90d": 0.02853772744658607,
+    "saldo": 0.030817093077632998
+  },
+  "linhas": {
+    "linhas_teste": 16000,
+    "linhas_treino": 48000,
+    "linhas_validacao": 16000
+  },
+  "modelo_escolhido": "lightgbm",
+  "motivo_da_escolha": "maior Gini entre os candidatos com ECE até 0.0128; fora por calibração: logistica, regra_da_operacao",
+  "projeto": "p5-propensao-pagamento",
+  "sha256_modelo": "15b9838fc4c4d0057188a3efa7cacd60b6580578c7e620ec34297dbe51a7e427",
+  "taxa_de_pagamento_por_corte_no_teste": {
+    "2025-11-01": 0.22475,
+    "2025-12-01": 0.235875
+  },
+  "teste": {
+    "lightgbm": {
+      "auc": 0.9314992306764264,
+      "brier": 0.05011166650026406,
+      "captura_30": 0.8903663500678426,
+      "ece": 0.009022816673585052,
+      "gini": 0.8629984613528527,
+      "ks": 0.8332118611901185,
+      "taxa_base": 0.2303125
+    },
+    "logistica": {
+      "auc": 0.9182144862003789,
+      "brier": 0.06844790390763783,
+      "captura_30": 0.8786974219810041,
+      "ece": 0.02273138586673868,
+      "gini": 0.8364289724007579,
+      "ks": 0.7851755506599436,
+      "taxa_base": 0.2303125
+    },
+    "regra_da_operacao": {
+      "auc": 0.872318355074368,
+      "brier": 0.1039984880656906,
+      "captura_30": 0.8170963364993216,
+      "ece": 0.031321041827995035,
+      "gini": 0.7446367101487359,
+      "ks": 0.7058728062709374,
+      "taxa_base": 0.2303125
+    }
+  },
+  "teste_sem_acordo_em_aberto": {
+    "lightgbm": {
+      "auc": 0.6082731168331745,
+      "brier": 0.03823085076279337,
+      "captura_30": 0.46296296296296297,
+      "ece": 0.004965619047380694,
+      "gini": 0.21654623366634906,
+      "ks": 0.20544298121739846,
+      "taxa_base": 0.044991668209590815
+    },
+    "logistica": {
+      "auc": 0.5874449694190335,
+      "brier": 0.04638867431066704,
+      "captura_30": 0.43415637860082307,
+      "ece": 0.026650711741323885,
+      "gini": 0.17488993883806692,
+      "ks": 0.1617296715956834,
+      "taxa_base": 0.044991668209590815
+    },
+    "regra_da_operacao": {
+      "auc": 0.5119887481510204,
+      "brier": 0.04299358245315089,
+      "captura_30": 0.33539094650205764,
+      "ece": 0.005554942523380367,
+      "gini": 0.023977496302040713,
+      "ks": 0.04316160760303622,
+      "taxa_base": 0.044991668209590815
+    }
+  }
+}
