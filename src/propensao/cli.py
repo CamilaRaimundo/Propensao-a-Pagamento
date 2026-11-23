@@ -22,6 +22,7 @@ from propensao.application.dataset import montar_base
 from propensao.application.experimento import Configuracao, montar, rodar
 from propensao.application.monitoramento import relatorio
 from propensao.infrastructure.artefato import carregar
+from shared.execucao import atual, medir
 from shared.registro import configurar
 from shared.resultados import gravar_resultados
 
@@ -40,6 +41,7 @@ def principal(verboso: Annotated[bool, typer.Option("--verboso", "-v")] = False)
 
 
 @app.command()
+@medir("p5", "treinar")
 def treinar(
     contratos: Annotated[int, typer.Option(min=500, max=50_000)] = 8_000,
     semente: Annotated[int, typer.Option()] = 20261016,
@@ -49,6 +51,8 @@ def treinar(
     """Treina, compara com a regra da operação e grava modelo, cartão e resultados."""
     config = Configuracao(contratos=contratos, semente=semente)
     resultado, cartao = rodar(config, pasta_modelo, PASTA_MLRUNS)
+    for tipo in ("linhas_treino", "linhas_validacao", "linhas_teste"):
+        atual().contar(tipo, int(cartao.treinado_com[tipo]))
 
     tabela = Table(title="Período de teste (dados simulados)")
     for coluna in ("modelo", "AUC", "Gini", "ECE", "captura top 30%", "AUC sem acordo"):
@@ -95,6 +99,7 @@ def treinar(
 
 
 @app.command()
+@medir("p5", "monitorar")
 def monitorar(
     semente_do_lote: Annotated[int, typer.Option(help="Semente da carteira nova")] = 777,
     contratos: Annotated[int, typer.Option(min=500, max=50_000)] = 4_000,
@@ -105,6 +110,8 @@ def monitorar(
     eventos, _ = montar(Configuracao(contratos=contratos, semente=semente_do_lote))
     lote = montar_base(eventos, [eventos.inicio + pd.DateOffset(months=10)])
     linhas = relatorio(cartao.referencia_de_drift, lote, modelo.prever(lote))
+    atual().contar("lidas", len(lote))
+    atual().contar("variaveis_em_alerta", sum(linha.situacao.value == "alerta" for linha in linhas))
     tabela = Table(title="Drift contra o treino (PSI)")
     tabela.add_column("variável")
     tabela.add_column("PSI", justify="right")
