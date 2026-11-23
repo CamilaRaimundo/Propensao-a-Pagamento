@@ -202,3 +202,7 @@ uv run pytest p5-propensao-pagamento
 Este projeto foi estruturado com apoio de ferramentas de IA generativa.
 Modelagem, regras de negócio, revisão do código e conclusões foram revisadas e
 validadas por Camila Pereira Raimundo.
+
+## Autora
+
+Camila Pereira Raimundo. [LinkedIn](https://www.linkedin.com/in/camila-pereira-raimundo)
