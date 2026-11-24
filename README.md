@@ -123,6 +123,11 @@ disso alerta.
 | `GET /health` | o processo está de pé |
 | `GET /ready` | o modelo foi carregado e o hash conferido |
 | `POST /v1/scores` | score de até 500 contratos, com prioridade e os três fatores que mais pesaram |
+| `GET /metrics` | métricas no formato Prometheus, só na rede interna |
+
+Todo erro sai no formato **Problem Details** (RFC 9457, `application/problem+json`),
+com `instance` apontando para a correlação da requisição. Erro de validação lista o
+campo e o motivo, mas nunca devolve o valor enviado.
 
 Exemplo de resposta para um contrato:
 
@@ -139,6 +144,26 @@ Exemplo de resposta para um contrato:
 }
 ```
 
+## Operação e observabilidade
+
+- **Métricas RED** (`propensao_requisicoes_total` por rota e status,
+  `propensao_latencia_segundos` em histograma) e uma de **negócio**
+  (`propensao_contratos_pontuados_total` por prioridade). Rota pelo modelo, nunca
+  pelo caminho recebido, para quem varre a API não criar série nova de métrica.
+- **Trace OpenTelemetry** por requisição, com a correlação como atributo e o
+  `trace_id` no log JSON. Sem coletor, os spans são descartados; com
+  `OTEL_EXPORTER_OTLP_ENDPOINT`, vão por OTLP.
+- **SLO**: 99,5% sem 5xx e p95 até 300 ms, com alerta por taxa de queima do
+  orçamento em duas janelas. Runbook, troca de modelo e rotação de chave em
+  [docs/operacao.md](docs/operacao.md); modelo de ameaças em
+  [docs/ameacas.md](docs/ameacas.md).
+- **Contêiner**: imagem em duas etapas, base por digest, usuário 10001, ambiente
+  do root, modelo montado só leitura; no compose, sistema de arquivos só leitura,
+  sem capacidades, sem escalada de privilégio e com limite de memória e CPU. O CI
+  roda hadolint, gera o SBOM CycloneDX e bloqueia vulnerabilidade alta com correção.
+- **Treino e monitoramento** também são medidos: cada execução grava duração e
+  contagens em arquivo `.prom` (ver [observabilidade](../observabilidade/README.md)).
+
 ## Como rodar
 
 ```bash
@@ -153,6 +178,9 @@ uv run python -m propensao chave        # gera chave de API e o hash para o serv
 export PROPENSAO_CHAVES_SHA256=<hash mostrado pelo comando chave>
 uv run uvicorn --factory propensao.api.app:criar_app --port 8000
 
+# ou em contêiner endurecido, a partir da raiz do repositório
+docker compose --profile api up -d --build
+
 # Execuções registradas
 uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
 ```
@@ -163,7 +191,7 @@ uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
 uv run pytest p5-propensao-pagamento
 ```
 
-52 testes, em quatro grupos:
+63 testes, em cinco grupos:
 
 | Grupo | O que prova |
 | --- | --- |
@@ -171,6 +199,7 @@ uv run pytest p5-propensao-pagamento
 | Base e modelo | nenhuma variável enxerga o futuro; status final nunca entra; divisão sem sobreposição; o modelo supera a regra |
 | API | 401 sem chave, 429 no limite, campo fora do contrato recusado, cabeçalhos de segurança, documentação desligada |
 | Artefato e drift | modelo adulterado não carrega; cartão sem identificador de contrato; carteira mais velha dispara alerta |
+| Operação | Problem Details sem eco do valor, 413 acima de 1 MB, métricas RED e de negócio sem dado de contrato, span por requisição, linha de comando de ponta a ponta |
 
 ## Segurança e LGPD
 
