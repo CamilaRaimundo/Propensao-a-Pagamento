@@ -51,6 +51,13 @@ O modelo é montado só leitura em `/modelo`, e a API recusa subir se o hash do
 `modelo.joblib` não bater com o cartão. Sem chave configurada, a API também não
 sobe.
 
+Na AWS não há volume: o workflow de deploy treina o modelo e constrói a etapa
+`com-modelo` do Dockerfile, que copia só `modelo.joblib` e `cartao.json` para
+`/modelo`, somente leitura. A conferência de hash é a mesma. Trocar ou voltar o
+modelo na nuvem é fazer deploy de outra imagem; a anterior continua no ECR,
+imutável, e o circuit breaker do ECS volta sozinho se a nova não ficar pronta.
+Infraestrutura e passo a passo em [infra/README.md](../../infra/README.md).
+
 ## Trocar o modelo (e voltar)
 
 1. Treinar o candidato em outra pasta (`--pasta-modelo modelos/candidato`).

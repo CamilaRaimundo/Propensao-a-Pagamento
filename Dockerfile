@@ -5,7 +5,7 @@
 # Construir a partir da RAIZ do repositório, porque o projeto depende do
 # pacote comum e do P1 no workspace:
 #
-#   docker build -f p5-propensao-pagamento/Dockerfile -t propensao-api .
+#   docker build -f p5-propensao-pagamento/Dockerfile --target execucao -t propensao-api .
 #
 # Decisões:
 # * duas etapas: a de construção tem o uv e compila; a final só tem o Python e
@@ -14,8 +14,14 @@
 #   o Dependabot propõe a atualização;
 # * usuário sem privilégio, com UID fixo, e ambiente de propriedade do root:
 #   o processo não consegue alterar o próprio código;
-# * o modelo NÃO vai na imagem: é montado em /modelo, só leitura, e a API
-#   confere o hash dele contra o cartão antes de carregar.
+# * a imagem padrão (etapa `execucao`) não traz o modelo: ele é montado em
+#   /modelo, só leitura, como no docker-compose;
+# * a etapa `com-modelo` é a de nuvem: copia o modelo de um contexto de build
+#   nomeado, só os dois arquivos, de propriedade do root. Nos dois casos a API
+#   confere o hash do modelo contra o cartão antes de carregar:
+#
+#   docker build -f p5-propensao-pagamento/Dockerfile --target com-modelo \
+#     --build-context modelo=p5-propensao-pagamento/modelos/atual -t propensao-api .
 
 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
 
@@ -45,3 +51,6 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
 ENTRYPOINT ["uvicorn", "--factory", "propensao.api.app:criar_app", \
             "--host", "0.0.0.0", "--port", "8000", \
             "--no-server-header", "--proxy-headers", "--timeout-graceful-shutdown", "20"]
+
+FROM execucao AS com-modelo
+COPY --from=modelo --chown=root:root --chmod=0444 modelo.joblib cartao.json /modelo/
