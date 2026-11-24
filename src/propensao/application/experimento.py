@@ -8,6 +8,7 @@ Fica num SQLite local (`mlruns/mlflow.db`), sem servidor, e qualquer pessoa abre
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -66,6 +67,23 @@ def rodar(
     config: Configuracao, pasta_modelo: Path, pasta_mlruns: Path
 ) -> tuple[ResultadoDoTreino, CartaoDoModelo]:
     _, base = montar(config)
+    return treinar_sobre_base(base, config, pasta_modelo, pasta_mlruns)
+
+
+def base_da_gold(gold: Mapping[str, pd.DataFrame], config: Configuracao) -> pd.DataFrame:
+    """Base de modelagem a partir de uma camada gold já gravada pelo P1.
+
+    É o caminho do orquestrador (P9): o modelo treina sobre o mesmo dado que o
+    painel mostra, e não sobre uma base gerada à parte.
+    """
+    eventos = Eventos.da_gold(gold)
+    cortes = cortes_mensais(eventos, config.primeiro_corte, config.ultimo_corte)
+    return montar_base(eventos, cortes)
+
+
+def treinar_sobre_base(
+    base: pd.DataFrame, config: Configuracao, pasta_modelo: Path, pasta_mlruns: Path
+) -> tuple[ResultadoDoTreino, CartaoDoModelo]:
     cortes = sorted(base["corte"].unique())
     fim_treino = pd.Timestamp(cortes[config.cortes_de_treino - 1])
     fim_validacao = pd.Timestamp(cortes[config.cortes_de_treino + config.cortes_de_validacao - 1])
