@@ -197,12 +197,6 @@ uv run pytest p5-propensao-pagamento
 - O retreino é manual. Em produção, o alerta de PSI abriria uma tarefa de
   revisão, não um retreino automático.
 
-## Uso de IA
-
-Este projeto foi estruturado com apoio de ferramentas de IA generativa.
-Modelagem, regras de negócio, revisão do código e conclusões foram revisadas e
-validadas por Camila Pereira Raimundo.
-
 ## Autora
 
 Camila Pereira Raimundo. [LinkedIn](https://www.linkedin.com/in/camila-pereira-raimundo)
