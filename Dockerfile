@@ -54,4 +54,8 @@ ENTRYPOINT ["uvicorn", "--factory", "propensao.api.app:criar_app", \
             "--no-server-header", "--proxy-headers", "--timeout-graceful-shutdown", "20"]
 
 FROM execucao AS com-modelo
+# "modelo" não é etapa deste arquivo: é o contexto de build nomeado que o
+# comando passa (--build-context modelo=modelos/atual). O hadolint não
+# conhece contexto nomeado e acusa DL3022 só nesta linha.
+# hadolint ignore=DL3022
 COPY --from=modelo --chown=root:root --chmod=0444 modelo.joblib cartao.json /modelo/
