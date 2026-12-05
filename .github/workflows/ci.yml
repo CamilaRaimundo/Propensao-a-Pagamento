@@ -1,0 +1,244 @@
+# Integração contínua de p5-propensao-pagamento.
+#
+# qualidade    lint, formato, mypy --strict e testes rápidos com cobertura
+# conteiner    hadolint, build da imagem da API, SBOM e vulnerabilidades
+# infra        OpenTofu da AWS: formato, validação, testes e Trivy
+# seguranca    segredo no histórico, dependência com falha conhecida e SAST
+# workflows    actionlint e zizmor sobre os próprios workflows
+#
+# Roda em todo push e pull request para main (produção) e develop (teste).
+# Toda ferramenta baixada tem versão fixa e hash conferido, e toda action
+# está presa por SHA: depois do comprometimento do trivy-action em 03/2026,
+# tag de action não é confiável.
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  UV_VERSION: "0.13.7"
+
+jobs:
+  qualidade:
+    name: Lint, tipos e testes rápidos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+
+      - name: Sincronizar dependências
+        run: |
+          uv python install 3.12
+          uv sync --all-groups
+
+      - name: Estilo (ruff check)
+        run: uv run ruff check .
+
+      - name: Formato (ruff format)
+        run: uv run ruff format --check .
+
+      - name: Tipos (mypy --strict)
+        run: uv run mypy src
+
+      - name: Testes rápidos com cobertura
+        run: uv run pytest  -m "not integration and not live" --cov --cov-report=xml --cov-report=term
+
+      - name: Guardar relatório de cobertura
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cobertura
+          path: coverage.xml
+          retention-days: 14
+
+  conteiner:
+    name: Imagem da API (hadolint, build, SBOM e vulnerabilidades)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HADOLINT_VERSION: "2.15.1"
+      HADOLINT_SHA256: "c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507"
+      SYFT_VERSION: "1.57.2"
+      SYFT_SHA256: "ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b"
+      GRYPE_VERSION: "0.122.1"
+      GRYPE_SHA256: "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: hadolint no Dockerfile
+        run: |
+          curl -fsSLo hadolint "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  hadolint" | sha256sum --check
+          chmod +x hadolint
+          ./hadolint --failure-threshold warning Dockerfile
+
+      - name: Construir a imagem
+        run: docker build --target execucao -t propensao-api:ci .
+
+      - name: A imagem roda como usuário sem privilégio
+        run: |
+          usuario="$(docker inspect -f '{{.Config.User}}' propensao-api:ci)"
+          echo "usuário da imagem: ${usuario}"
+          test "${usuario}" = "10001:10001"
+
+      - name: SBOM CycloneDX (Syft)
+        run: |
+          arquivo="syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/${arquivo}"
+          echo "${SYFT_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" syft
+          ./syft propensao-api:ci -o cyclonedx-json=sbom-propensao-api.cdx.json
+
+      - name: Vulnerabilidade com correção disponível bloqueia (Grype)
+        run: |
+          arquivo="grype_${GRYPE_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/${arquivo}"
+          echo "${GRYPE_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" grype
+          ./grype sbom:sbom-propensao-api.cdx.json --only-fixed --fail-on high
+
+      - name: Guardar o SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sbom-propensao-api
+          path: sbom-propensao-api.cdx.json
+          retention-days: 90
+
+  infra:
+    name: Infraestrutura AWS (OpenTofu e Trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TOFU_VERSION: "1.13.9"
+      TOFU_SHA256: "b34b327cc1ef07178207b6f2cd1f5276537d3e5b7be316500f6dac50d4c0a857"
+      TRIVY_VERSION: "0.76.2"
+      TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+    defaults:
+      run:
+        working-directory: infra/aws
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar OpenTofu
+        run: |
+          arquivo="tofu_${TOFU_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/opentofu/opentofu/releases/download/v${TOFU_VERSION}/${arquivo}"
+          echo "${TOFU_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" tofu
+          rm "$arquivo"
+
+      - name: Formato
+        run: ./tofu fmt -check -recursive
+
+      - name: Validação (provider conferido pelo lock)
+        run: |
+          ./tofu init -backend=false -input=false -lockfile=readonly
+          ./tofu validate
+
+      - name: Testes de segurança com provider simulado
+        run: ./tofu test
+
+      - name: Varredura de configuração (Trivy)
+        run: |
+          arquivo="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${arquivo}"
+          echo "${TRIVY_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" trivy
+          rm "$arquivo"
+          ./trivy config --exit-code 1 --severity MEDIUM,HIGH,CRITICAL .
+
+  seguranca:
+    name: Segredos, dependências e SAST
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Segredo em todo o histórico (gitleaks com hash conferido)
+        run: |
+          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${arquivo}"
+          echo "${GITLEAKS_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" gitleaks
+          ./gitleaks git . --redact --no-banner --exit-code 1
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      # Os pacotes dos outros repositórios do portfólio vêm do GitHub por tag e
+      # são auditados no próprio repositório de cada um; aqui fica o resto.
+      - name: Dependência com falha conhecida (pip-audit sobre o lock)
+        run: |
+          uv export --all-groups --no-emit-project --no-hashes --format requirements-txt \
+            | grep -v '@ git+' > requisitos.txt
+          uvx --python 3.12 pip-audit==2.10.1 --requirement requisitos.txt --no-deps --disable-pip --strict
+
+      - name: Análise estática (Semgrep, regras de Python e OWASP)
+        run: >-
+          uvx --python 3.12 semgrep==1.186.0 scan --metrics=off --error
+          --config p/python --config p/owasp-top-ten src
+
+      - name: Análise estática (Bandit)
+        run: uvx --python 3.12 bandit==1.8.6 --recursive src --severity-level medium --confidence-level medium
+
+  workflows:
+    name: Segurança dos workflows (actionlint e zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: "1.7.12"
+      ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: actionlint (sintaxe, expressões e shellcheck do run)
+        run: |
+          arquivo="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${arquivo}"
+          echo "${ACTIONLINT_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" actionlint
+          ./actionlint -color
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: zizmor (injeção de template, permissão, action sem hash)
+        run: uvx --python 3.12 zizmor==1.33.1 --offline .github/workflows

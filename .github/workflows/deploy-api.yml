@@ -1,0 +1,122 @@
+# Deploy da API de score (P5) na AWS.
+#
+# Só roda à mão e só dentro de um ambiente protegido do GitHub (homologacao ou
+# producao), que exige aprovação antes de o job começar. A credencial da AWS
+# vem por OIDC, vale uma hora e só existe para aquele ambiente: não há chave
+# de acesso guardada em lugar nenhum.
+#
+# O que este workflow faz é trocar a imagem. A infraestrutura (rede, banco de
+# chaves, balanceador, papéis) muda pelo OpenTofu em infra/aws, aplicado por
+# quem administra a conta, com o plano revisado antes. Ver infra/README.md.
+
+name: Deploy da API
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente de destino
+        type: choice
+        options: [homologacao, producao]
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: deploy-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Imagem nova no ECS
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.ambiente }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AMBIENTE: ${{ inputs.ambiente }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      NOME: propensao-${{ inputs.ambiente }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Credencial temporária da AWS por OIDC
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-session-name: deploy-${{ github.run_id }}
+          role-duration-seconds: 3600
+          role-skip-session-tagging: true
+          mask-aws-account-id: true
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+
+      - name: Treinar o modelo (semente fixa, dados simulados)
+        env:
+          UV_FROZEN: "1"
+        run: |
+          uv sync
+          uv run python -m propensao treinar
+          echo "modelo: $(jq -r .sha256 modelos/atual/cartao.json)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Construir a imagem com o modelo
+        run: |
+          docker build --target com-modelo \
+            --build-context modelo=modelos/atual \
+            -t "propensao-api:${GITHUB_SHA}" .
+
+      - name: Enviar ao ECR e pegar o digest
+        id: imagem
+        run: |
+          conta="$(aws sts get-caller-identity --query Account --output text)"
+          registro="${conta}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registro"
+          docker tag "propensao-api:${GITHUB_SHA}" "${registro}/${NOME}:${GITHUB_SHA}"
+          docker push "${registro}/${NOME}:${GITHUB_SHA}"
+          digest="$(aws ecr describe-images --repository-name "$NOME" \
+            --image-ids "imageTag=${GITHUB_SHA}" --query 'imageDetails[0].imageDigest' --output text)"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "digest inválido: $digest"; exit 1; }
+          echo "referencia=${registro}/${NOME}@${digest}" >> "$GITHUB_OUTPUT"
+
+      - name: Esperar o escaneamento do ECR e barrar crítica
+        run: |
+          aws ecr wait image-scan-complete --repository-name "$NOME" --image-id "imageTag=${GITHUB_SHA}"
+          criticas="$(aws ecr describe-image-scan-findings --repository-name "$NOME" \
+            --image-id "imageTag=${GITHUB_SHA}" \
+            --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)"
+          echo "vulnerabilidades críticas: ${criticas}"
+          [[ "$criticas" == "None" || "$criticas" == "0" ]]
+
+      - name: Registrar a definição de tarefa com a imagem nova
+        id: tarefa
+        env:
+          REFERENCIA: ${{ steps.imagem.outputs.referencia }}
+        run: |
+          aws ecs describe-task-definition --task-definition "$NOME" --query taskDefinition > atual.json
+          jq --arg img "$REFERENCIA" '
+            .containerDefinitions |= map(if .name == "api" then .image = $img else . end)
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                  .compatibilities, .registeredAt, .registeredBy)' atual.json > nova.json
+          arn="$(aws ecs register-task-definition --cli-input-json file://nova.json \
+            --query taskDefinition.taskDefinitionArn --output text)"
+          echo "arn=${arn}" >> "$GITHUB_OUTPUT"
+
+      - name: Atualizar o serviço e esperar estabilizar
+        env:
+          TAREFA: ${{ steps.tarefa.outputs.arn }}
+        run: |
+          aws ecs update-service --cluster "$NOME" --service "$NOME" --task-definition "$TAREFA" > /dev/null
+          # O circuit breaker do serviço volta sozinho para a versão anterior se
+          # as tarefas novas não ficarem saudáveis; aqui só esperamos o fim.
+          aws ecs wait services-stable --cluster "$NOME" --services "$NOME"
+          echo "deploy em ${AMBIENTE}: ${TAREFA##*/}" >> "$GITHUB_STEP_SUMMARY"
