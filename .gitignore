@@ -1,3 +1,66 @@
-mlruns/
-modelos/
-data/
+# Dados brutos ficam fora do git: sao gerados por semente fixa ou baixados de
+# fonte publica. O que entra no repositorio e a amostra pequena em data/sample,
+# que os testes usam e qualquer pessoa consegue abrir sem rodar nada antes.
+# O padrao precisa do ** na frente: "data/raw/" sozinho so casa na raiz do
+# repositorio, e as pastas de dado ficam dentro de cada projeto.
+**/data/raw/
+**/data/processado/
+**/data/bronze/
+**/data/silver/
+**/data/gold/
+**/data/_temp_amostra/
+*.parquet
+!**/data/sample/**/*.parquet
+!**/data/sample/**/*.csv
+
+# Segredo nunca entra. O .env.example e versionado; o .env, nao.
+.env
+*.pem
+*.key
+credentials.json
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.hypothesis/
+dist/
+build/
+*.egg-info/
+.mutmut-cache
+mutants/
+
+# Power BI e Excel deixam arquivo temporario ao abrir
+~$*
+*.pbix.tmp
+.pbi/localSettings.json
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+
+# Métricas de execução gravadas para o textfile collector. São da máquina
+# que rodou, não do projeto.
+**/metricas/
+
+# OpenTofu: plugins baixados e estado nunca entram. O lock entra, porque é ele
+# que prende o provider ao hash conferido.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log

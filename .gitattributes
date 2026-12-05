@@ -1,0 +1,22 @@
+# Normaliza a quebra de linha. Sem isto, o Git avisa a cada arquivo no Windows
+# e o diff de quem clonar no Linux aparece inteiro modificado.
+* text=auto eol=lf
+
+# Arquivo do Windows que precisa de CRLF para funcionar.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binario: nao tentar converter nem mostrar diff de texto.
+*.xlsx binary
+*.xlsm binary
+*.pbix binary
+*.parquet binary
+*.png binary
+*.jpg binary
+*.pdf binary
+
+# O .bas de macro VBA e texto, mas o editor do Excel espera CRLF.
+*.bas text eol=crlf
+
+# Parquet é binário. A série derivada do P7 é a única versionada.
+*.parquet binary
