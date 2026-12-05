@@ -69,3 +69,7 @@ crash.log
 mlruns/
 modelos/
 data/
+
+# Vercel: vínculo local da CLI e variáveis que ela baixa. Nunca vão para o Git.
+.vercel/
+.env*.local

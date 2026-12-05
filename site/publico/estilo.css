@@ -1,0 +1,570 @@
+/*
+ * Tokens do site do portfólio. Única fonte de valores visuais.
+ * A identidade e o motivo de cada valor estão em DESIGN.md.
+ * Depois de trocar valores: node scripts/verificar-contraste.mjs
+ */
+
+/* Camada 1: primitivas. */
+:root {
+  /* Papel do caderno: branco frio, levemente esverdeado como o papel milimetrado. */
+  --papel-50: #fbfcfa;
+  --papel-100: #f2f5f1;
+  --papel-200: #e3e9e2;
+  --papel-300: #cfd9cf;
+  --papel-600: #5f6d64;
+  --papel-700: #46524a;
+  --papel-950: #151a17;
+
+  /* Grafite do lápis, para o tema escuro. */
+  --grafite-950: #111513;
+  --grafite-900: #181d1a;
+  --grafite-800: #222925;
+  --grafite-700: #2f3833;
+  --grafite-400: #84928a;
+  --grafite-200: #b3beb7;
+  --grafite-50: #edf1ee;
+
+  /* Tinta de caneta esferográfica azul: a anotação no caderno. */
+  --tinta-100: #e2e8fa;
+  --tinta-300: #a9bbf7;
+  --tinta-200: #c8d4fb;
+  --tinta-600: #2b4fbf;
+  --tinta-700: #1e3c9b;
+  --tinta-800: #152c74;
+  --tinta-950: #18214a;
+
+  /* Quadrícula do papel milimetrado. Só decoração, nunca texto. */
+  --verde-mm-claro-fino: #d9e7dc;
+  --verde-mm-claro-grosso: #b2cfba;
+  --verde-mm-escuro-fino: #1d2822;
+  --verde-mm-escuro-grosso: #2c3d33;
+
+  --green-100: #dcfde1;
+  --green-300: #9ce6ab;
+  --green-700: #006e30;
+  --green-950: #001f08;
+  --amber-100: #ffedcf;
+  --amber-300: #ffc47f;
+  --amber-700: #874a00;
+  --amber-950: #291200;
+  --red-100: #ffe6e1;
+  --red-300: #ffb5aa;
+  --red-700: #963730;
+  --red-950: #2f0a08;
+  --blue-100: #d5f8ff;
+  --blue-300: #8bdbff;
+  --blue-700: #00619b;
+  --blue-950: #001b31;
+
+  --font-display: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-control: 0.25rem;
+  --radius-card: 0.25rem;
+  --radius-pill: 999px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Camada 2: semânticas. */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(var(--papel-100), var(--grafite-950));
+  --surface: light-dark(var(--papel-50), var(--grafite-900));
+  --surface-muted: light-dark(var(--papel-200), var(--grafite-800));
+
+  --text: light-dark(var(--papel-950), var(--grafite-50));
+  --text-muted: light-dark(var(--papel-700), var(--grafite-200));
+
+  --border: light-dark(var(--papel-300), var(--grafite-700));
+  --border-strong: light-dark(var(--papel-600), var(--grafite-400));
+
+  --primary: light-dark(var(--tinta-700), var(--tinta-300));
+  --primary-hover: light-dark(var(--tinta-800), var(--tinta-200));
+  --on-primary: light-dark(var(--papel-50), var(--grafite-950));
+  --primary-subtle: light-dark(var(--tinta-100), var(--tinta-950));
+  --primary-text: light-dark(var(--tinta-700), var(--tinta-300));
+  --focus-ring: light-dark(var(--tinta-600), var(--tinta-300));
+
+  --grade-fina: light-dark(var(--verde-mm-claro-fino), var(--verde-mm-escuro-fino));
+  --grade-grossa: light-dark(var(--verde-mm-claro-grosso), var(--verde-mm-escuro-grosso));
+  /* Série de comparação no gráfico: grafite. O achado usa a tinta. */
+  --serie-base: light-dark(var(--papel-600), var(--grafite-400));
+
+  --success: light-dark(var(--green-700), var(--green-300));
+  --success-subtle: light-dark(var(--green-100), var(--green-950));
+  --warning: light-dark(var(--amber-700), var(--amber-300));
+  --warning-subtle: light-dark(var(--amber-100), var(--amber-950));
+  --danger: light-dark(var(--red-700), var(--red-300));
+  --danger-subtle: light-dark(var(--red-100), var(--red-950));
+  --info: light-dark(var(--blue-700), var(--blue-300));
+  --info-subtle: light-dark(var(--blue-100), var(--blue-950));
+}
+
+/*
+ * Camada 3: nomes que o exportador de tokens e a ferramenta de design leem.
+ * O navegador ignora este bloco (at-rule desconhecida); o site usa as camadas 1 e 2.
+ */
+
+/*
+ * Componentes do site. Só usa tokens de tokens.css: nenhum valor de cor aqui.
+ * Ordem: fontes, base, layout, componentes, gráfico.
+ */
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fontes/atkinson-hyperlegible-next-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fontes/atkinson-hyperlegible-next-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fontes/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
+  font-display: swap;
+  src: url('fontes/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+}
+
+h2 {
+  font-size: 1.5rem;
+  padding-block: 0.25rem 1rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0;
+  max-width: 68ch;
+}
+
+a {
+  color: var(--primary-text);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.definicoes {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.pular {
+  position: absolute;
+  left: -100vw;
+}
+
+.pular:focus {
+  left: max(16px, env(safe-area-inset-left, 0px));
+  top: 0.5rem;
+  z-index: 1;
+  background: var(--surface);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+}
+
+/* Faixa: a largura da folha do caderno, com a margem lateral de sempre. */
+.faixa {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem;
+}
+
+.topo {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.topo .faixa {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 3rem 2rem;
+}
+
+.subtitulo {
+  font-family: var(--font-mono);
+  color: var(--primary-text);
+}
+
+.apresentacao {
+  color: var(--text-muted);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  padding-top: 0.5rem;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.indice ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.indice a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.indice a:hover {
+  color: var(--primary-text);
+}
+
+.codigo {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--primary-text);
+}
+
+/* Cada projeto é uma entrada do caderno: linha em cima, texto e gráfico lado a lado. */
+.projeto {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+@media (min-width: 60rem) {
+  .projeto {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+}
+
+.projeto-texto {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.pergunta {
+  font-size: 1.125rem;
+}
+
+.selo {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.selo.reais {
+  background: var(--primary-subtle);
+  color: var(--primary-text);
+}
+
+.fonte {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.numeros {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.numero {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.25rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.numero dt {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 1.125rem;
+}
+
+.numero dd {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.achado {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  color: var(--primary-text);
+}
+
+.ferramentas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.projeto-grafico {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--primary-text);
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+caption {
+  text-align: start;
+  padding-bottom: 0.5rem;
+  color: var(--text-muted);
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  font-weight: 400;
+}
+
+thead th {
+  font-weight: 700;
+}
+
+.carreira {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.passos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rodape {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* Gráfico: a quadrícula é o papel; a tinta marca o achado. */
+.grafico {
+  display: block;
+  width: 100%;
+  min-width: 25rem;
+  height: auto;
+}
+
+.grafico .papel {
+  fill: var(--surface);
+}
+
+.grafico .grade-fina,
+.definicoes .grade-fina {
+  fill: none;
+  stroke: var(--grade-fina);
+  stroke-width: 0.5;
+}
+
+.definicoes .grade-grossa {
+  fill: none;
+  stroke: var(--grade-grossa);
+  stroke-width: 0.75;
+}
+
+.definicoes .papel {
+  fill: var(--surface);
+}
+
+.grafico text {
+  font-family: var(--font-mono);
+  font-size: 17px;
+}
+
+.grafico .rotulo {
+  fill: var(--text-muted);
+}
+
+.grafico .valor,
+.grafico .legenda {
+  fill: var(--text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.grafico .anotacao {
+  fill: var(--primary-text);
+  font-weight: 500;
+}
+
+.grafico .barra {
+  fill: var(--serie-base);
+}
+
+.grafico .barra.destaque,
+.grafico .ponto.destaque {
+  fill: var(--primary);
+}
+
+.grafico .ponto {
+  fill: var(--serie-base);
+}
+
+.grafico .eixo,
+.grafico .referencia {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.grafico .referencia {
+  stroke-dasharray: 4 4;
+}
+
+.grafico .linha {
+  fill: none;
+  stroke: var(--serie-base);
+  stroke-width: 2.5;
+}
+
+.grafico .linha.destaque {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.grafico .intervalo {
+  stroke: var(--serie-base);
+  stroke-width: 3;
+}
+
+.grafico .intervalo.destaque {
+  stroke: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
