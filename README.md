@@ -1,15 +1,15 @@
-# P5. Propensão a pagamento, do dado ao serviço
+# Propensão a Pagamento
 
-[![CI](https://github.com/CamilaRaimundo/p5-propensao-pagamento/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p5-propensao-pagamento/actions/workflows/ci.yml)
+[![CI](https://github.com/CamilaRaimundo/Propensao-a-Pagamento/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/Propensao-a-Pagamento/actions/workflows/ci.yml)
 
-Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Site do projeto: [camila-raimundo-p5.vercel.app](https://camila-raimundo-p5.vercel.app).
+Parte do [Portfólio de Ciência de Dados](https://github.com/CamilaRaimundo/Portfolio-Ciencia-de-Dados) de Camila Pereira Raimundo. Site do projeto: [propensao-a-pagamento.vercel.app](https://propensao-a-pagamento.vercel.app).
 
 Modelo que prevê quais contratos de uma carteira de cobrança vão pagar nos
 próximos 30 dias, para a operação acionar primeiro quem tem mais chance. Vai
 do dado montado no ponto do tempo até uma API com autenticação, explicação de
 cada score e monitoramento de drift.
 
-> **Dados simulados.** A carteira vem do gerador do P1, com semente fixa. Os
+> **Dados simulados.** A carteira vem do gerador do MIS de Recuperação de Crédito, com semente fixa. Os
 > números abaixo valem para essa base e não descrevem nenhuma operação real.
 
 ## Por que este projeto existe
@@ -61,7 +61,7 @@ Contribuição média absoluta (TreeSHAP do próprio LightGBM), normalizada:
 
 ```mermaid
 flowchart LR
-    P1[gold do P1<br/>contratos, acionamentos,<br/>acordos, pagamentos] --> B[base no ponto do tempo<br/>1 linha = contrato x corte]
+    MIS de Recuperação de Crédito[gold do MIS de Recuperação de Crédito<br/>contratos, acionamentos,<br/>acordos, pagamentos] --> B[base no ponto do tempo<br/>1 linha = contrato x corte]
     B --> D[divisão pelo tempo<br/>treino, validação, teste]
     D --> C[3 candidatos]
     C --> E[escolha na validação<br/>Gini com ECE no limite]
@@ -166,7 +166,7 @@ Exemplo de resposta para um contrato:
   sem capacidades, sem escalada de privilégio e com limite de memória e CPU. O CI
   roda hadolint, gera o SBOM CycloneDX e bloqueia vulnerabilidade alta com correção.
 - **Treino e monitoramento** também são medidos: cada execução grava duração e
-  contagens em arquivo `.prom` (ver [observabilidade](https://github.com/CamilaRaimundo/portfolio-dados/blob/main/observabilidade/README.md)).
+  contagens em arquivo `.prom` (ver [observabilidade](https://github.com/CamilaRaimundo/Portfolio-Ciencia-de-Dados/blob/main/observabilidade/README.md)).
 
 ## Como rodar
 

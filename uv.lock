@@ -677,7 +677,7 @@ wheels = [
 [[package]]
 name = "mis-credito"
 version = "1.0.0"
-source = { git = "https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito?tag=v1.0.0#051b3d1f4a67a16cc402ce8b21a913fc954fc2de" }
+source = { git = "https://github.com/CamilaRaimundo/MIS-Recuperacao-de-Credito?tag=v1.0.1#54f703f3fbe8ff396c2d3bab4ba8d36507166007" }
 dependencies = [
     { name = "duckdb" },
     { name = "faker" },
@@ -1061,7 +1061,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "joblib", specifier = ">=1.4" },
     { name = "lightgbm", specifier = ">=4.5" },
-    { name = "mis-credito", git = "https://github.com/CamilaRaimundo/p1-mis-recuperacao-credito?tag=v1.0.0" },
+    { name = "mis-credito", git = "https://github.com/CamilaRaimundo/MIS-Recuperacao-de-Credito?tag=v1.0.1" },
     { name = "mlflow-skinny", specifier = ">=2.17" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "opentelemetry-api", specifier = ">=1.28" },
@@ -1072,7 +1072,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.9" },
     { name = "rich", specifier = ">=13.9" },
     { name = "scikit-learn", specifier = ">=1.5" },
-    { name = "shared", git = "https://github.com/CamilaRaimundo/biblioteca-comum?tag=v1.0.0" },
+    { name = "shared", git = "https://github.com/CamilaRaimundo/Biblioteca-Comum?tag=v1.0.0" },
     { name = "typer", specifier = ">=0.15" },
     { name = "uvicorn", specifier = ">=0.32" },
 ]
@@ -1442,7 +1442,7 @@ wheels = [
 [[package]]
 name = "shared"
 version = "1.0.0"
-source = { git = "https://github.com/CamilaRaimundo/biblioteca-comum?tag=v1.0.0#2683488188cae5d41132a1043bf626acc7d47aef" }
+source = { git = "https://github.com/CamilaRaimundo/Biblioteca-Comum?tag=v1.0.0#2683488188cae5d41132a1043bf626acc7d47aef" }
 dependencies = [
     { name = "duckdb" },
     { name = "faker" },

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>P5. Propensão a pagamento, do dado ao serviço | Camila Pereira Raimundo</title>
-<meta name="description" content="Propensão a pagamento, do dado ao serviço: Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?">
+<title>Propensão a Pagamento | Camila Pereira Raimundo</title>
+<meta name="description" content="Propensão a Pagamento: Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?">
 <link rel="preload" href="fontes/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -15,28 +15,27 @@
 <a class="pular" href="#conteudo">Pular para o projeto</a>
 <header class="topo">
   <div class="faixa">
-    <p class="subtitulo">Portfólio de BI e ciência de dados, trilha de ciência de dados</p>
-    <h1>P5. Propensão a pagamento, do dado ao serviço</h1>
+    <p class="subtitulo">Portfólio de Ciência de Dados, ciência de dados</p>
+    <h1>Propensão a Pagamento</h1>
     <p class="apresentacao">Projeto de Camila Pereira Raimundo. O gráfico e os números abaixo são gerados do resultado que o próprio projeto gravou ao rodar, sem número digitado à mão.</p>
-    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/p5-propensao-pagamento">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
+    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/Propensao-a-Pagamento">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
   </div>
 </header>
 <main id="conteudo">
   <section class="faixa" aria-label="Projeto">
     
-<article class="projeto" id="p5" aria-labelledby="titulo-p5">
+<article class="projeto" id="propensao-a-pagamento" aria-labelledby="titulo-propensao-a-pagamento">
   <div class="projeto-texto">
-    <p class="codigo">P5</p>
-    <h3 id="titulo-p5">Propensão a pagamento, do dado ao serviço</h3>
+    <h3 id="titulo-propensao-a-pagamento">Propensão a Pagamento</h3>
     <p class="pergunta">Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?</p>
-    <p><span class="selo">Dados simulados</span> <span class="fonte">Carteira do P1, montada no ponto do tempo</span></p>
+    <p><span class="selo">Dados simulados</span> <span class="fonte">Carteira do MIS de Recuperação de Crédito, montada no ponto do tempo</span></p>
     <dl class="numeros"><div class="numero"><dt>0,931</dt><dd>de AUC, contra 0,872 da regra</dd></div><div class="numero"><dt>89,0%</dt><dd>de quem paga está nos 30% de maior score</dd></div><div class="numero"><dt>0,608</dt><dd>de AUC sem acordo em andamento: onde o modelo ajuda pouco</dd></div></dl>
     <p class="achado">Ganho de 0,059 de AUC sobre a regra, com intervalo de 0,053 a 0,065.</p>
     <ul class="ferramentas" aria-label="Ferramentas"><li>LightGBM</li><li>scikit-learn</li><li>MLflow</li><li>FastAPI</li><li>PSI</li><li>AWS (OpenTofu)</li></ul>
-    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/p5-propensao-pagamento">Código do P5 no GitHub</a></p>
+    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/Propensao-a-Pagamento">Código no GitHub</a></p>
   </div>
   <figure class="projeto-grafico">
-    <svg class="grafico" viewBox="0 0 560 240" role="img" aria-label="AUC de cada candidato no período de teste do P5"><title>AUC de cada candidato no período de teste do P5</title><desc>Pontos num eixo de 0,5 a 1,0 com o AUC da regra, da logística e do LightGBM.</desc><rect class="folha" x="0" y="0" width="560" height="240" fill="url(#mm)"/><line class="referencia" x1="24.0" y1="28" x2="24.0" y2="232"/><text class="rotulo" x="30.0" y="22.0" text-anchor="start">acaso</text><text class="rotulo" x="16.0" y="50.0" text-anchor="start">Regra da operação: 0,872</text><circle class="ponto" cx="405.3" cy="76" r="7"/><text class="rotulo" x="16.0" y="114.0" text-anchor="start">Regressão logística: 0,918</text><circle class="ponto" cx="452.3" cy="140" r="7"/><text class="rotulo" x="16.0" y="178.0" text-anchor="start">LightGBM: 0,931</text><circle class="ponto destaque" cx="465.9" cy="204" r="7"/></svg>
+    <svg class="grafico" viewBox="0 0 560 240" role="img" aria-label="AUC de cada candidato no período de teste"><title>AUC de cada candidato no período de teste</title><desc>Pontos num eixo de 0,5 a 1,0 com o AUC da regra, da logística e do LightGBM.</desc><rect class="folha" x="0" y="0" width="560" height="240" fill="url(#mm)"/><line class="referencia" x1="24.0" y1="28" x2="24.0" y2="232"/><text class="rotulo" x="30.0" y="22.0" text-anchor="start">acaso</text><text class="rotulo" x="16.0" y="50.0" text-anchor="start">Regra da operação: 0,872</text><circle class="ponto" cx="405.3" cy="76" r="7"/><text class="rotulo" x="16.0" y="114.0" text-anchor="start">Regressão logística: 0,918</text><circle class="ponto" cx="452.3" cy="140" r="7"/><text class="rotulo" x="16.0" y="178.0" text-anchor="start">LightGBM: 0,931</text><circle class="ponto destaque" cx="465.9" cy="204" r="7"/></svg>
     <details>
       <summary>Ver os números do gráfico</summary>
       <div class="tabela-rolagem"><table><tbody><tr><th scope="row">Regra da operação</th><td>AUC 0,872; sem acordo 0,512</td></tr><tr><th scope="row">Regressão logística</th><td>AUC 0,918; sem acordo 0,587</td></tr><tr><th scope="row">LightGBM</th><td>AUC 0,931; sem acordo 0,608</td></tr></tbody></table></div>
