@@ -1,5 +1,9 @@
 # P5. Propensão a pagamento, do dado ao serviço
 
+[![CI](https://github.com/CamilaRaimundo/p5-propensao-pagamento/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p5-propensao-pagamento/actions/workflows/ci.yml)
+
+Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Site do projeto: [camila-raimundo-p5.vercel.app](https://camila-raimundo-p5.vercel.app).
+
 Modelo que prevê quais contratos de uma carteira de cobrança vão pagar nos
 próximos 30 dias, para a operação acionar primeiro quem tem mais chance. Vai
 do dado montado no ponto do tempo até uma API com autenticação, explicação de
@@ -162,13 +166,12 @@ Exemplo de resposta para um contrato:
   sem capacidades, sem escalada de privilégio e com limite de memória e CPU. O CI
   roda hadolint, gera o SBOM CycloneDX e bloqueia vulnerabilidade alta com correção.
 - **Treino e monitoramento** também são medidos: cada execução grava duração e
-  contagens em arquivo `.prom` (ver [observabilidade](../observabilidade/README.md)).
+  contagens em arquivo `.prom` (ver [observabilidade](https://github.com/CamilaRaimundo/portfolio-dados/blob/main/observabilidade/README.md)).
 
 ## Como rodar
 
 ```bash
-uv sync --all-packages --all-groups
-cd p5-propensao-pagamento
+uv sync --all-groups
 
 uv run python -m propensao treinar      # base, três candidatos, escolha, MLflow
 uv run python -m propensao monitorar    # PSI de uma carteira nova
@@ -188,7 +191,7 @@ uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
 ## Como testar
 
 ```bash
-uv run pytest p5-propensao-pagamento
+uv run pytest
 ```
 
 63 testes, em cinco grupos:

@@ -2,7 +2,7 @@
 
 Como a API é posta no ar, como se sabe se ela está bem e o que fazer quando
 um alerta dispara. As regras de alerta ficam em
-[`observabilidade/regras/slo-api.yml`](../../observabilidade/regras/slo-api.yml)
+[`observabilidade/regras/slo-api.yml`](https://github.com/CamilaRaimundo/portfolio-dados/blob/main/observabilidade/regras/slo-api.yml)
 e são testadas pelo `promtool` no CI.
 
 ## Requisitos não funcionais
@@ -56,7 +56,7 @@ Na AWS não há volume: o workflow de deploy treina o modelo e constrói a etapa
 `/modelo`, somente leitura. A conferência de hash é a mesma. Trocar ou voltar o
 modelo na nuvem é fazer deploy de outra imagem; a anterior continua no ECR,
 imutável, e o circuit breaker do ECS volta sozinho se a nova não ficar pronta.
-Infraestrutura e passo a passo em [infra/README.md](../../infra/README.md).
+Infraestrutura e passo a passo em [infra/README.md](../infra/README.md).
 
 ## Trocar o modelo (e voltar)
 
