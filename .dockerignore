@@ -18,6 +18,7 @@
 **/tests
 **/docs
 infra
+site
 .env
 .env.*
 *.pem
