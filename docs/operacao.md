@@ -2,7 +2,7 @@
 
 Como a API é posta no ar, como se sabe se ela está bem e o que fazer quando
 um alerta dispara. As regras de alerta ficam em
-[`observabilidade/regras/slo-api.yml`](https://github.com/CamilaRaimundo/portfolio-dados/blob/main/observabilidade/regras/slo-api.yml)
+[`observabilidade/regras/slo-api.yml`](https://github.com/CamilaRaimundo/Portfolio-Ciencia-de-Dados/blob/main/observabilidade/regras/slo-api.yml)
 e são testadas pelo `promtool` no CI.
 
 ## Requisitos não funcionais
