@@ -1,0 +1,27 @@
+# O contexto de build é a raiz do repositório. Entra só o código dos pacotes;
+# segredo, dado, ambiente local e artefato gerado ficam de fora.
+.git
+.github
+.venv
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.hypothesis
+**/data
+**/dados
+**/mlruns
+**/modelos
+**/metricas
+**/resultados
+**/tests
+**/docs
+infra
+.env
+.env.*
+*.pem
+*.key
+*.duckdb
+*.parquet
+**/*.log

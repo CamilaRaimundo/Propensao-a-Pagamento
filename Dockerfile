@@ -2,16 +2,17 @@
 #
 # Imagem da API de score do P5.
 #
-# Construir a partir da RAIZ do repositório, porque o projeto depende do
-# pacote comum e do P1 no workspace:
+# Construir a partir da raiz do repositório:
 #
-#   docker build -f p5-propensao-pagamento/Dockerfile --target execucao -t propensao-api .
+#   docker build --target execucao -t propensao-api .
 #
 # Decisões:
-# * duas etapas: a de construção tem o uv e compila; a final só tem o Python e
-#   o ambiente pronto, sem gerenciador de pacote nem compilador;
+# * duas etapas: a de construção tem o uv, o git (a biblioteca comum e o P1
+#   vêm do GitHub por tag) e compila; a final só tem o Python e o ambiente
+#   pronto, sem gerenciador de pacote, git nem compilador. As duas usam o
+#   mesmo Python 3.12.16 sobre Debian trixie, para o ambiente copiado rodar
+#   igual na final;
 # * imagens base fixadas por digest, que não muda por baixo como uma tag;
-#   o Dependabot propõe a atualização;
 # * usuário sem privilégio, com UID fixo, e ambiente de propriedade do root:
 #   o processo não consegue alterar o próprio código;
 # * a imagem padrão (etapa `execucao`) não traz o modelo: ele é montado em
@@ -20,12 +21,12 @@
 #   nomeado, só os dois arquivos, de propriedade do root. Nos dois casos a API
 #   confere o hash do modelo contra o cartão antes de carregar:
 #
-#   docker build -f p5-propensao-pagamento/Dockerfile --target com-modelo \
-#     --build-context modelo=p5-propensao-pagamento/modelos/atual -t propensao-api .
+#   docker build --target com-modelo \
+#     --build-context modelo=modelos/atual -t propensao-api .
 
 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
 
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS construcao
+FROM python:3.12.16-trixie@sha256:cdc9be880719e3c7b313f29e76c1ace1732d0c3631bea462a113f8bd210302ab AS construcao
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -33,7 +34,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_FROZEN=1
 WORKDIR /app
 COPY . .
-RUN uv sync --no-dev --no-editable --package propensao-pagamento
+RUN uv sync --no-dev --no-editable
 
 FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS execucao
 RUN groupadd --system --gid 10001 app \
