@@ -36,7 +36,16 @@ WORKDIR /app
 COPY . .
 RUN uv sync --no-dev --no-editable
 
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS execucao
+FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS execucao
+# A imagem oficial ainda traz o OpenSSL 3.5.9, com falhas de severidade alta
+# já corrigidas no repositório de segurança do Debian. Atualiza só esses
+# pacotes, com versão fixa, até a imagem base ser publicada com a correção.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      openssl=3.5.10-1~deb13u1 \
+      libssl3t64=3.5.10-1~deb13u1 \
+      openssl-provider-legacy=3.5.10-1~deb13u1 \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 COPY --from=construcao --chown=root:root /app/.venv /app/.venv
@@ -54,4 +63,8 @@ ENTRYPOINT ["uvicorn", "--factory", "propensao.api.app:criar_app", \
             "--no-server-header", "--proxy-headers", "--timeout-graceful-shutdown", "20"]
 
 FROM execucao AS com-modelo
+# "modelo" não é etapa deste arquivo: é o contexto de build nomeado que o
+# comando passa (--build-context modelo=modelos/atual). O hadolint não
+# conhece contexto nomeado e acusa DL3022 só nesta linha.
+# hadolint ignore=DL3022
 COPY --from=modelo --chown=root:root --chmod=0444 modelo.joblib cartao.json /modelo/

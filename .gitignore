@@ -64,3 +64,8 @@ Thumbs.db
 *.tfstate.*
 *.tfplan
 crash.log
+
+# Regras próprias deste projeto.
+mlruns/
+modelos/
+data/
