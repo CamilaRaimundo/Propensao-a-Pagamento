@@ -1,0 +1,6 @@
+# Achados do CodeQL aceitos: regra e arquivo, com o motivo acima da linha.
+
+# A regra vale para senha, que é curta e se adivinha: aí SHA-256 é rápido demais.
+# A chave da API tem 256 bits sorteados (secrets.token_urlsafe(32)), e não há
+# dicionário que ajude. O hash rápido é o certo, porque roda em toda requisição.
+py/weak-sensitive-data-hashing src/propensao/api/seguranca.py
