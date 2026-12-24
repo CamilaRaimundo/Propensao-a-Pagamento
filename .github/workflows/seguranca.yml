@@ -1,0 +1,147 @@
+# Segurança de Propensao-a-Pagamento.
+#
+# segredos       gitleaks no histórico inteiro e autoria dos commits
+# dependencias   OSV-Scanner e pip-audit sobre o lock
+# sast           Semgrep (Python e OWASP) e Bandit
+# codeql         CodeQL com as consultas estendidas; qualquer achado reprova
+#
+# Roda em todo push e pull request, e toda segunda-feira mesmo sem mudança:
+# falha nova em dependência antiga não espera alguém mexer no código.
+
+name: Segurança
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  UV_VERSION: "0.13.7"
+
+jobs:
+  segredos:
+    name: Segredos e autoria
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Segredo em todo o histórico (gitleaks com hash conferido)
+        run: |
+          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${arquivo}"
+          echo "${GITLEAKS_SHA256}  ${arquivo}" | sha256sum --check
+          tar -xzf "$arquivo" gitleaks
+          ./gitleaks git . --redact --no-banner --exit-code 1
+
+      # Repositório de uma autora só: outro nome ou uma linha de coautoria no
+      # histórico é erro de configuração da máquina, e não contribuição.
+      - name: Autoria do histórico
+        run: |
+          set -euo pipefail
+          autores="$(git log --format='%an' | sort -u)"
+          echo "$autores"
+          test "$autores" = "Camila Pereira Raimundo"
+          if git log --format=%B | grep -Eiq '^co-authored-by:'; then
+            echo "há commit com coautoria no histórico"; exit 1
+          fi
+
+  dependencias:
+    name: Dependências (OSV e pip-audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: OSV-Scanner sobre o lock
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=uv.lock
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      # Os pacotes dos outros repositórios do portfólio vêm do GitHub por tag e
+      # são auditados no repositório de cada um; aqui fica o resto.
+      - name: pip-audit sobre o lock
+        run: |
+          uv export --all-groups --no-emit-project --no-hashes --format requirements-txt \
+            | grep -v '@ git+' > requisitos.txt
+          uvx --python 3.12 pip-audit==2.10.1 --requirement requisitos.txt --no-deps --disable-pip --strict
+
+  sast:
+    name: Análise estática (Semgrep e Bandit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Semgrep (Python, OWASP e segredos)
+        run: >-
+          uvx --python 3.12 semgrep==1.186.0 scan --metrics=off --error
+          --config p/python --config p/owasp-top-ten --config p/secrets src
+
+      - name: Bandit
+        run: uvx --python 3.12 bandit==1.8.6 --recursive src --severity-level medium --confidence-level medium
+
+  codeql:
+    name: Análise estática (CodeQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          languages: python
+          build-mode: none
+          queries: security-extended
+          config: |
+            paths:
+              - src
+
+      - uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          output: sarif
+
+      # O CodeQL só registra o achado na aba de segurança. Quem barra é este passo.
+      - name: Reprovar se houver achado
+        run: |
+          set -euo pipefail
+          jq -r '.runs[].results[] | "\(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' sarif/*.sarif | tee achados.txt
+          test ! -s achados.txt
