@@ -1,1 +1,1 @@
-"""P5: propensão a pagamento."""
+"""Propensão a pagamento."""

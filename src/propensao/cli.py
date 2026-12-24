@@ -1,6 +1,6 @@
-"""Linha de comando do P5.
+"""Linha de comando da Propensão a Pagamento.
 
-p5 treinar     monta a base, treina os três candidatos, escolhe e grava
+python -m propensao treinar     monta a base, treina os três candidatos, escolhe e grava
 p5 monitorar   compara um lote novo com a referência do treino (PSI)
 p5 chave       gera uma chave de API e mostra o hash para configurar
 """
@@ -27,7 +27,7 @@ from shared.registro import configurar
 from shared.resultados import gravar_resultados
 
 app = typer.Typer(
-    help="P5: propensão a pagamento. Dados simulados.", no_args_is_help=True, add_completion=False
+    help="Propensão a pagamento. Dados simulados.", no_args_is_help=True, add_completion=False
 )
 console = Console()
 
@@ -41,7 +41,7 @@ def principal(verboso: Annotated[bool, typer.Option("--verboso", "-v")] = False)
 
 
 @app.command()
-@medir("p5", "treinar")
+@medir("propensao", "treinar")
 def treinar(
     contratos: Annotated[int, typer.Option(min=500, max=50_000)] = 8_000,
     semente: Annotated[int, typer.Option()] = 20261016,
@@ -73,8 +73,8 @@ def treinar(
     pontual, baixo, alto = resultado.diferenca_para_regra
     gravar_resultados(
         {
-            "projeto": "p5-propensao-pagamento",
-            "dados": "simulados (base do P1)",
+            "projeto": "Propensao-a-Pagamento",
+            "dados": "simulados (base do MIS de Recuperação de Crédito)",
             "modelo_escolhido": resultado.escolha.nome,
             "motivo_da_escolha": resultado.escolha.motivo,
             "teste": {n: asdict(a) for n, a in resultado.teste.items()},
@@ -99,7 +99,7 @@ def treinar(
 
 
 @app.command()
-@medir("p5", "monitorar")
+@medir("propensao", "monitorar")
 def monitorar(
     semente_do_lote: Annotated[int, typer.Option(help="Semente da carteira nova")] = 777,
     contratos: Annotated[int, typer.Option(min=500, max=50_000)] = 4_000,

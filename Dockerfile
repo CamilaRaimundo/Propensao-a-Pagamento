@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# Imagem da API de score do P5.
+# Imagem da API de score da Propensão a Pagamento.
 #
 # Construir a partir da raiz do repositório:
 #
 #   docker build --target execucao -t propensao-api .
 #
 # Decisões:
-# * duas etapas: a de construção tem o uv, o git (a biblioteca comum e o P1
+# * duas etapas: a de construção tem o uv, o git (a biblioteca comum e o MIS de Recuperação de Crédito
 #   vêm do GitHub por tag) e compila; a final só tem o Python e o ambiente
 #   pronto, sem gerenciador de pacote, git nem compilador. As duas usam o
 #   mesmo Python 3.12.16 sobre Debian trixie, para o ambiente copiado rodar

@@ -1,13 +1,13 @@
-# P5: Modelo de propensão a pagamento, do dado ao serviço.
+# Modelo de propensão a pagamento, do dado ao serviço.
 #
 # Prevê quais contratos de uma carteira de cobrança vão pagar nos próximos
 # 30 dias, para a operação acionar primeiro quem tem mais chance. A base vem
-# do P1 (dados simulados), com as variáveis montadas no ponto do tempo.
+# do MIS de Recuperação de Crédito (dados simulados), com as variáveis montadas no ponto do tempo.
 
 [project]
 name = "propensao-pagamento"
 version = "1.0.0"
-description = "P5: propensão a pagamento com MLOps, API e monitoramento de drift"
+description = "Propensão a pagamento com MLOps, API e monitoramento de drift"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "shared",

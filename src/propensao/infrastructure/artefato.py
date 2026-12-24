@@ -48,7 +48,7 @@ class CartaoDoModelo:
     )
     limites: list[str] = field(
         default_factory=lambda: [
-            "Treinado com dados simulados do P1; o desempenho em carteira real será menor.",
+            "Treinado com dados simulados do MIS de Recuperação de Crédito; o desempenho em carteira real será menor.",
             "O sinal mais forte é o acordo em andamento. Sem ele, o AUC cai para perto de 0,6.",
             "Não há variável sensível na base, então equidade entre grupos não foi medida.",
         ]

@@ -43,7 +43,7 @@ from propensao.application.dataset import VARIAVEIS
 from propensao.application.treino import GradienteLightGBM
 from propensao.infrastructure.artefato import CartaoDoModelo, carregar
 
-_log = logging.getLogger("p5.api")
+_log = logging.getLogger("propensao.api")
 
 ROTAS_CONHECIDAS = frozenset({"/health", "/ready", "/metrics", "/v1/scores"})
 ID_DE_REQUISICAO = re.compile(r"^[A-Za-z0-9-]{8,64}$")

@@ -42,7 +42,7 @@ ALVO = "pagou_em_30d"
 
 @dataclass(frozen=True)
 class Eventos:
-    """As quatro tabelas da gold do P1 que o modelo usa, já com datas tipadas."""
+    """As quatro tabelas da gold do MIS de Recuperação de Crédito que o modelo usa, já com datas tipadas."""
 
     contratos: pd.DataFrame
     acionamentos: pd.DataFrame

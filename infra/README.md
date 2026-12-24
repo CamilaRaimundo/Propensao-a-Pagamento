@@ -1,6 +1,6 @@
 # Infraestrutura na AWS
 
-A API de score do P5 descrita como código, em OpenTofu. Tudo aqui é testado sem
+A API de score da Propensão a Pagamento descrita como código, em OpenTofu. Tudo aqui é testado sem
 conta da AWS: os testes usam provider simulado e checam as propriedades de
 segurança que não podem regredir.
 
