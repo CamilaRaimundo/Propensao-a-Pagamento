@@ -155,11 +155,12 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
 
-      - name: Treinar um modelo pequeno
+      # O mesmo treino do README: com base menor, a escolha cai em outro modelo.
+      - name: Treinar o modelo
         run: |
           uv python install 3.12
           uv sync --no-dev
-          uv run --no-dev python -m propensao treinar --contratos 2000 --resultados "$RUNNER_TEMP/resultados.json"
+          uv run --no-dev python -m propensao treinar --resultados "$RUNNER_TEMP/resultados.json"
 
       # A chave nasce aqui, vale só para este contêiner e é mascarada no log.
       - name: Gerar a chave de teste
