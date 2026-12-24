@@ -5,47 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
 <title>Propensão a Pagamento | Camila Pereira Raimundo</title>
-<meta name="description" content="Propensão a Pagamento: Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?">
-<link rel="preload" href="fontes/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
+<meta name="description" content="Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?">
+<meta name="author" content="Camila Pereira Raimundo">
+<link rel="canonical" href="https://propensao-a-pagamento.vercel.app">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Camila Pereira Raimundo">
+<meta property="og:title" content="Propensão a Pagamento | Camila Pereira Raimundo">
+<meta property="og:description" content="Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?">
+<meta property="og:url" content="https://propensao-a-pagamento.vercel.app">
+<meta property="og:image" content="https://propensao-a-pagamento.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fontes/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
 <svg class="definicoes" aria-hidden="true" focusable="false" width="0" height="0"><defs><pattern id="mm-fino" width="4" height="4" patternUnits="userSpaceOnUse"><path class="grade-fina" d="M4 0H0V4"/></pattern><pattern id="mm" width="20" height="20" patternUnits="userSpaceOnUse"><rect class="papel" width="20" height="20"/><rect width="20" height="20" fill="url(#mm-fino)"/><path class="grade-grossa" d="M20 0H0V20"/></pattern></defs></svg>
-<a class="pular" href="#conteudo">Pular para o projeto</a>
+<a class="pular" href="#conteudo">Pular para o resultado</a>
 <header class="topo">
   <div class="faixa">
-    <p class="subtitulo">Portfólio de Ciência de Dados, ciência de dados</p>
+    <p class="subtitulo"><a href="https://camila-raimundo.vercel.app">Camila Pereira Raimundo, Cientista de Dados</a></p>
     <h1>Propensão a Pagamento</h1>
-    <p class="apresentacao">Projeto de Camila Pereira Raimundo. O gráfico e os números abaixo são gerados do resultado que o próprio projeto gravou ao rodar, sem número digitado à mão.</p>
-    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/Propensao-a-Pagamento">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
+    <p class="pergunta">Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?</p>
+    <p class="origem"><span class="selo">Dados simulados</span> <span class="fonte">Carteira do MIS de Recuperação de Crédito, montada no ponto do tempo</span></p>
+    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/Propensao-a-Pagamento">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a></p>
   </div>
 </header>
 <main id="conteudo">
-  <section class="faixa" aria-label="Projeto">
-    
-<article class="projeto" id="propensao-a-pagamento" aria-labelledby="titulo-propensao-a-pagamento">
-  <div class="projeto-texto">
-    <h3 id="titulo-propensao-a-pagamento">Propensão a Pagamento</h3>
-    <p class="pergunta">Quem tem mais chance de pagar nos próximos 30 dias, e o modelo ganha da regra que já existe?</p>
-    <p><span class="selo">Dados simulados</span> <span class="fonte">Carteira do MIS de Recuperação de Crédito, montada no ponto do tempo</span></p>
-    <dl class="numeros"><div class="numero"><dt>0,931</dt><dd>de AUC, contra 0,872 da regra</dd></div><div class="numero"><dt>89,0%</dt><dd>de quem paga está nos 30% de maior score</dd></div><div class="numero"><dt>0,608</dt><dd>de AUC sem acordo em andamento: onde o modelo ajuda pouco</dd></div></dl>
-    <p class="achado">Ganho de 0,059 de AUC sobre a regra, com intervalo de 0,053 a 0,065.</p>
-    <ul class="ferramentas" aria-label="Ferramentas"><li>LightGBM</li><li>scikit-learn</li><li>MLflow</li><li>FastAPI</li><li>PSI</li><li>AWS (OpenTofu)</li></ul>
-    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/Propensao-a-Pagamento">Código no GitHub</a></p>
-  </div>
-  <figure class="projeto-grafico">
-    <svg class="grafico" viewBox="0 0 560 240" role="img" aria-label="AUC de cada candidato no período de teste"><title>AUC de cada candidato no período de teste</title><desc>Pontos num eixo de 0,5 a 1,0 com o AUC da regra, da logística e do LightGBM.</desc><rect class="folha" x="0" y="0" width="560" height="240" fill="url(#mm)"/><line class="referencia" x1="24.0" y1="28" x2="24.0" y2="232"/><text class="rotulo" x="30.0" y="22.0" text-anchor="start">acaso</text><text class="rotulo" x="16.0" y="50.0" text-anchor="start">Regra da operação: 0,872</text><circle class="ponto" cx="405.3" cy="76" r="7"/><text class="rotulo" x="16.0" y="114.0" text-anchor="start">Regressão logística: 0,918</text><circle class="ponto" cx="452.3" cy="140" r="7"/><text class="rotulo" x="16.0" y="178.0" text-anchor="start">LightGBM: 0,931</text><circle class="ponto destaque" cx="465.9" cy="204" r="7"/></svg>
+  <section class="faixa resultado" aria-labelledby="titulo-resultado">
+    <div class="projeto-texto">
+      <h2 id="titulo-resultado">Resultado</h2>
+      <dl class="numeros"><div class="numero"><dt>0,931</dt><dd>de AUC, contra 0,872 da regra</dd></div><div class="numero"><dt>89,0%</dt><dd>de quem paga está nos 30% de maior score</dd></div><div class="numero"><dt>0,608</dt><dd>de AUC sem acordo em andamento: onde o modelo ajuda pouco</dd></div></dl>
+      <p class="achado">Ganho de 0,059 de AUC sobre a regra, com intervalo de 0,053 a 0,065.</p>
+    </div>
+    <figure class="projeto-grafico">
+    <svg class="grafico" viewBox="0 0 560 216" role="img" aria-label="AUC de cada candidato no período de teste"><title>AUC de cada candidato no período de teste</title><desc>Pontos num eixo de 0,5 a 1,0 com o AUC da regra, da logística e do LightGBM.</desc><rect class="folha" x="0" y="0" width="560" height="216" fill="url(#mm)"/><line class="referencia" x1="24.0" y1="38" x2="24.0" y2="66"/><line class="referencia" x1="24.0" y1="102" x2="24.0" y2="130"/><line class="referencia" x1="24.0" y1="166" x2="24.0" y2="194"/><text class="rotulo" x="32.0" y="186.0" text-anchor="start">acaso</text><text class="rotulo" x="16.0" y="26.0" text-anchor="start">Regra da operação: 0,872</text><circle class="ponto" cx="405.3" cy="52" r="7"/><text class="rotulo" x="16.0" y="90.0" text-anchor="start">Regressão logística: 0,918</text><circle class="ponto" cx="452.3" cy="116" r="7"/><text class="rotulo" x="16.0" y="154.0" text-anchor="start">LightGBM: 0,931</text><circle class="ponto destaque" cx="465.9" cy="180" r="7"/></svg>
     <details>
       <summary>Ver os números do gráfico</summary>
       <div class="tabela-rolagem"><table><tbody><tr><th scope="row">Regra da operação</th><td>AUC 0,872; sem acordo 0,512</td></tr><tr><th scope="row">Regressão logística</th><td>AUC 0,918; sem acordo 0,587</td></tr><tr><th scope="row">LightGBM</th><td>AUC 0,931; sem acordo 0,608</td></tr></tbody></table></div>
     </details>
   </figure>
-</article>
   </section>
+  <section class="faixa secao" aria-labelledby="titulo-metodo">
+    <h2 id="titulo-metodo">Como foi feito</h2>
+    <ol class="metodo"><li><h3>Variável só com o passado</h3><p>Cada linha é um contrato numa data de corte. Um teste prova que apagar os eventos depois dela não muda nenhuma variável.</p></li><li><h3>Divisão pelo tempo</h3><p>Treino, validação e teste seguem a ordem dos meses. A divisão aleatória mistura o mesmo contrato dos dois lados e infla a métrica.</p></li><li><h3>O adversário é a regra que já existe</h3><p>O modelo precisa superar a taxa histórica por faixa de atraso, com intervalo de confiança acima de zero.</p></li><li><h3>Do modelo ao serviço</h3><p>O artefato leva o hash num cartão, e a API recusa subir se ele não bater. A mudança dos dados é acompanhada por PSI.</p></li></ol>
+    <ul class="ferramentas" aria-label="Ferramentas"><li>LightGBM</li><li>scikit-learn</li><li>MLflow</li><li>FastAPI</li><li>PSI</li><li>AWS (OpenTofu)</li></ul>
+  </section>
+  <section class="faixa secao" aria-labelledby="titulo-limites">
+    <h2 id="titulo-limites">Até onde vale</h2>
+    <ul class="limites"><li>Os dados são simulados: numa carteira real, o desempenho será menor.</li><li>O retreino é manual. O alerta de mudança nos dados pede revisão, não um modelo novo sozinho.</li><li>A base não tem variável sensível, então equidade não foi medida, e o cartão do modelo diz isso.</li></ul>
+  </section>
+  <nav class="faixa vizinhos" aria-label="Outros projetos">
+    <a href="https://robo-de-conciliacao.vercel.app"><span>Anterior</span> Robô de Conciliação (RPA)</a>
+    <a href="https://teste-ab-de-mensagens.vercel.app"><span>Próximo</span> Teste A/B de Mensagens</a>
+  </nav>
 </main>
-<footer class="faixa rodape">
-  <p>Dados reais: ONS, Dados Abertos (CC BY); State of Data Brazil, Data Hackers e Bain &amp; Company (CC BY-NC-SA 4.0). Fontes tipográficas Atkinson Hyperlegible Next e IBM Plex Mono, licença SIL OFL 1.1.</p>
+<footer class="rodape">
+  <div class="faixa">
+    <p class="contato"><a href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a> <a href="https://github.com/CamilaRaimundo">GitHub</a></p>
+    
+    <p>Fontes tipográficas Atkinson Hyperlegible Next e IBM Plex Mono, licença SIL OFL 1.1.</p>
+  </div>
 </footer>
 </body>
 </html>
