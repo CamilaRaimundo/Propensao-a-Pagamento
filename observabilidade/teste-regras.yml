@@ -1,0 +1,58 @@
+# Teste das regras de alerta:
+#   promtool test rules observabilidade/teste-regras.yml
+rule_files:
+  - regras/slo-api.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 10% de erro 5xx em tudo: acima de 14,4 x 0,5% = 7,2%, dispara a página.
+  - interval: 1m
+    input_series:
+      - series: 'propensao_requisicoes_total{rota="/v1/scores",status="200"}'
+        values: "0+90x120"
+      - series: 'propensao_requisicoes_total{rota="/v1/scores",status="500"}'
+        values: "0+10x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: PropensaoQueimaRapidaDoOrcamento
+        exp_alerts:
+          - exp_labels:
+              severidade: pagina
+            exp_annotations:
+              resumo: "API de score queimando o orçamento de erro 14x mais rápido que o permitido"
+              runbook: "docs/operacao.md#erro-5xx"
+
+  # 1% de erro: dentro do que a queima rápida tolera, não pagina.
+  - interval: 1m
+    input_series:
+      - series: 'propensao_requisicoes_total{rota="/v1/scores",status="200"}'
+        values: "0+99x120"
+      - series: 'propensao_requisicoes_total{rota="/v1/scores",status="500"}'
+        values: "0+1x120"
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: PropensaoQueimaRapidaDoOrcamento
+        exp_alerts: []
+
+  # p95 de 500 ms por mais de 15 minutos: chamado de latência.
+  - interval: 1m
+    input_series:
+      - series: 'propensao_latencia_segundos_bucket{rota="/v1/scores",le="0.3"}'
+        values: "0+0x60"
+      - series: 'propensao_latencia_segundos_bucket{rota="/v1/scores",le="0.5"}'
+        values: "0+100x60"
+      - series: 'propensao_latencia_segundos_bucket{rota="/v1/scores",le="+Inf"}'
+        values: "0+100x60"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: PropensaoLatenciaAcimaDoSLO
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: PropensaoLatenciaAcimaDoSLO
+        exp_alerts:
+          - exp_labels:
+              severidade: chamado
+            exp_annotations:
+              resumo: "p95 da API de score acima de 300 ms por 15 minutos"
+              runbook: "docs/operacao.md#latencia"

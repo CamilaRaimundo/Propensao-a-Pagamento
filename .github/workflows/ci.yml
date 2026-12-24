@@ -1,10 +1,12 @@
-# Integração contínua de p5-propensao-pagamento.
+# Integração contínua de Propensao-a-Pagamento.
 #
 # qualidade    lint, formato, mypy --strict e testes rápidos com cobertura
 # conteiner    hadolint, build da imagem da API, SBOM e vulnerabilidades
+# pilha        API, Prometheus e Grafana no ar: fumaça, alertas e ZAP na API
 # infra        OpenTofu da AWS: formato, validação, testes e Trivy
-# seguranca    segredo no histórico, dependência com falha conhecida e SAST
 # workflows    actionlint e zizmor sobre os próprios workflows
+#
+# A segurança tem esteira própria, em seguranca.yml.
 #
 # Roda em todo push e pull request para main (produção) e develop (teste).
 # Toda ferramenta baixada tem versão fixa e hash conferido, e toda action
@@ -128,6 +130,75 @@ jobs:
           path: sbom-propensao-api.cdx.json
           retention-days: 90
 
+  pilha:
+    name: Pilha no ar (API, Prometheus, Grafana e ZAP)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ZAP: "zaproxy/zap-stable:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
+      PROMETHEUS: "prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checar e testar as regras de alerta (promtool)
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/observabilidade:/obs:ro" --workdir /obs \
+            "$PROMETHEUS" check rules regras/slo-api.yml
+          docker run --rm --entrypoint promtool -v "$PWD/observabilidade:/obs:ro" --workdir /obs \
+            "$PROMETHEUS" test rules teste-regras.yml
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+
+      - name: Treinar um modelo pequeno
+        run: |
+          uv python install 3.12
+          uv sync --no-dev
+          uv run --no-dev python -m propensao treinar --contratos 2000 --resultados "$RUNNER_TEMP/resultados.json"
+
+      # A chave nasce aqui, vale só para este contêiner e é mascarada no log.
+      - name: Gerar a chave de teste
+        run: |
+          chave="$(openssl rand -hex 32)"
+          echo "::add-mask::${chave}"
+          echo "${chave}" > "$RUNNER_TEMP/chave"
+          printf 'PROPENSAO_CHAVES_SHA256=%s\n' "$(printf '%s' "$chave" | sha256sum | cut -d' ' -f1)" > .env
+
+      - name: Subir a pilha
+        run: docker compose --profile observabilidade up -d --build --wait --wait-timeout 240
+
+      - name: Fumaça de ponta a ponta
+        run: PROPENSAO_CHAVE="$(cat "$RUNNER_TEMP/chave")" python3 tests/pilha/fumaca.py
+
+      # Só para a varredura: documentação ligada, para o ZAP conhecer as rotas,
+      # e limite alto, para ele não parar no 429.
+      - name: Varredura ativa da API (OWASP ZAP)
+        run: |
+          PROPENSAO_DOCS=1 PROPENSAO_LIMITE_POR_MINUTO=1000000 \
+            docker compose --profile api up -d --wait --wait-timeout 120 api
+          mkdir -p zap && chmod 777 zap && cp .zap/regras-api.tsv zap/
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP" zap-api-scan.py \
+            -t http://127.0.0.1:8000/openapi.json -f openapi -c regras-api.tsv -r relatorio-zap.html \
+            -z "-config replacer.full_list(0).description=chave -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=X-API-Key -config replacer.full_list(0).regex=false -config replacer.full_list(0).replacement=$(cat "$RUNNER_TEMP/chave")"
+
+      - name: Log dos contêineres
+        if: failure()
+        run: docker compose --profile observabilidade logs --tail 80
+
+      - name: Guardar o relatório do ZAP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-api
+          path: zap/relatorio-zap.html
+          if-no-files-found: ignore
+          retention-days: 30
+
   infra:
     name: Infraestrutura AWS (OpenTofu e Trivy)
     runs-on: ubuntu-24.04
@@ -172,48 +243,6 @@ jobs:
           tar -xzf "$arquivo" trivy
           rm "$arquivo"
           ./trivy config --exit-code 1 --severity MEDIUM,HIGH,CRITICAL .
-
-  seguranca:
-    name: Segredos, dependências e SAST
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      GITLEAKS_VERSION: "8.30.1"
-      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Segredo em todo o histórico (gitleaks com hash conferido)
-        run: |
-          arquivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLo "$arquivo" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${arquivo}"
-          echo "${GITLEAKS_SHA256}  ${arquivo}" | sha256sum --check
-          tar -xzf "$arquivo" gitleaks
-          ./gitleaks git . --redact --no-banner --exit-code 1
-
-      - name: Instalar uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          version: ${{ env.UV_VERSION }}
-
-      # Os pacotes dos outros repositórios do portfólio vêm do GitHub por tag e
-      # são auditados no próprio repositório de cada um; aqui fica o resto.
-      - name: Dependência com falha conhecida (pip-audit sobre o lock)
-        run: |
-          uv export --all-groups --no-emit-project --no-hashes --format requirements-txt \
-            | grep -v '@ git+' > requisitos.txt
-          uvx --python 3.12 pip-audit==2.10.1 --requirement requisitos.txt --no-deps --disable-pip --strict
-
-      - name: Análise estática (Semgrep, regras de Python e OWASP)
-        run: >-
-          uvx --python 3.12 semgrep==1.186.0 scan --metrics=off --error
-          --config p/python --config p/owasp-top-ten src
-
-      - name: Análise estática (Bandit)
-        run: uvx --python 3.12 bandit==1.8.6 --recursive src --severity-level medium --confidence-level medium
 
   workflows:
     name: Segurança dos workflows (actionlint e zizmor)

@@ -1,0 +1,84 @@
+# SLO da API de score da Propensão a Pagamento (docs/operacao.md do projeto).
+#
+#   disponibilidade: 99,5% das requisições sem erro 5xx, em 30 dias
+#   latência:        95% das requisições em até 300 ms
+#
+# Alerta por taxa de queima do orçamento de erro em duas janelas, como no
+# workbook de SRE do Google: a janela longa evita alerta por pico de um minuto
+# e a curta faz o alerta parar logo depois que o problema some.
+
+groups:
+  - name: propensao-api-sli
+    rules:
+      - record: propensao:erros:razao5m
+        expr: |
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores",status=~"5.."}[5m]))
+          /
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores"}[5m]))
+      - record: propensao:erros:razao1h
+        expr: |
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores",status=~"5.."}[1h]))
+          /
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores"}[1h]))
+      - record: propensao:erros:razao30m
+        expr: |
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores",status=~"5.."}[30m]))
+          /
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores"}[30m]))
+      - record: propensao:erros:razao6h
+        expr: |
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores",status=~"5.."}[6h]))
+          /
+          sum(rate(propensao_requisicoes_total{rota="/v1/scores"}[6h]))
+      - record: propensao:latencia:p95_5m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(propensao_latencia_segundos_bucket{rota="/v1/scores"}[5m])))
+
+  - name: propensao-api-alertas
+    rules:
+      # Orçamento de 0,5% de erro. 14,4x queima 2% do orçamento mensal em 1 hora.
+      - alert: PropensaoQueimaRapidaDoOrcamento
+        expr: |
+          propensao:erros:razao1h > (14.4 * 0.005)
+          and
+          propensao:erros:razao5m > (14.4 * 0.005)
+        labels:
+          severidade: pagina
+        annotations:
+          resumo: "API de score queimando o orçamento de erro 14x mais rápido que o permitido"
+          runbook: "docs/operacao.md#erro-5xx"
+
+      # 6x queima 5% do orçamento em 6 horas: chamado, não página.
+      - alert: PropensaoQueimaLentaDoOrcamento
+        expr: |
+          propensao:erros:razao6h > (6 * 0.005)
+          and
+          propensao:erros:razao30m > (6 * 0.005)
+        labels:
+          severidade: chamado
+        annotations:
+          resumo: "API de score com erro acima do orçamento nas últimas 6 horas"
+          runbook: "docs/operacao.md#erro-5xx"
+
+      - alert: PropensaoLatenciaAcimaDoSLO
+        expr: propensao:latencia:p95_5m > 0.3
+        for: 15m
+        labels:
+          severidade: chamado
+        annotations:
+          resumo: "p95 da API de score acima de 300 ms por 15 minutos"
+          runbook: "docs/operacao.md#latencia"
+
+      # Sintoma de negócio: a fila de prioridade alta sumiu. A API responde 200,
+      # mas o modelo ou a carteira mudou.
+      - alert: PropensaoSemPrioridadeAlta
+        expr: |
+          sum(increase(propensao_contratos_pontuados_total{prioridade="alta"}[6h])) == 0
+          and
+          sum(increase(propensao_contratos_pontuados_total[6h])) > 500
+        labels:
+          severidade: chamado
+        annotations:
+          resumo: "Nenhum contrato saiu em prioridade alta em 6 horas com volume normal"
+          runbook: "docs/operacao.md#drift"
