@@ -18,7 +18,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-TIPO_BASE = "https://github.com/CamilaRaimundo/Portfolio-Ciencia-de-Dados/blob/main/p5-propensao-pagamento/docs/erros.md"
+TIPO_BASE = "https://github.com/CamilaRaimundo/Propensao-a-Pagamento/blob/main/docs/erros.md"
 MIDIA = "application/problem+json"
 
 TITULOS = {

@@ -18,5 +18,5 @@
 # O .bas de macro VBA e texto, mas o editor do Excel espera CRLF.
 *.bas text eol=crlf
 
-# Parquet é binário. A série derivada do P7 é a única versionada.
+# Parquet é binário. A série derivada da Energia Solar é a única versionada.
 *.parquet binary

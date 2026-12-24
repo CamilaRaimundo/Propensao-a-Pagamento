@@ -1,4 +1,4 @@
-"""Fixtures do P5.
+"""Fixtures da Propensão a Pagamento.
 
 O experimento pequeno (1.500 contratos) treina os três candidatos em poucos
 segundos e serve aos testes de API e de artefato. Ele roda uma vez por sessão.

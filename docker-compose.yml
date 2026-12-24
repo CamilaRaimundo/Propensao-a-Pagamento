@@ -1,0 +1,110 @@
+# Pilha local da API de score: serviço, métricas, alertas e painel.
+#
+#   docker compose --profile api up -d --build              só a API
+#   docker compose --profile observabilidade up -d --build  mais Prometheus e Grafana
+#   docker compose --profile observabilidade down -v        para e apaga os dados
+#
+# Antes de subir: `python -m propensao treinar` grava o modelo e
+# `python -m propensao chave` mostra o hash que vai no .env (veja .env.example).
+#
+# Todas as portas ficam em 127.0.0.1 e nenhum contêiner roda como root, tem
+# capacidade do kernel ou escreve no próprio sistema de arquivos.
+
+name: propensao
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  api:
+    <<: *endurecido
+    profiles: [api, observabilidade]
+    build:
+      context: .
+      target: execucao
+    image: propensao-api:local
+    tmpfs:
+      - /tmp
+    environment:
+      PROPENSAO_CHAVES_SHA256: ${PROPENSAO_CHAVES_SHA256:?defina no .env com python -m propensao chave}
+      PROPENSAO_LIMITE_POR_MINUTO: ${PROPENSAO_LIMITE_POR_MINUTO:-60}
+      PROPENSAO_DOCS: ${PROPENSAO_DOCS:-0}
+    volumes:
+      - ./modelos/atual:/modelo:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 768m
+    cpus: 1.0
+
+  prometheus:
+    <<: *endurecido
+    profiles: [observabilidade]
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./observabilidade/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observabilidade/regras:/etc/prometheus/regras:ro
+      - prometheus_dados:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    cpus: 0.5
+
+  grafana:
+    <<: *endurecido
+    profiles: [observabilidade]
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    tmpfs:
+      - /tmp
+    environment:
+      # Painel só para leitura e só na máquina local: sem senha padrão para
+      # vazar, sem cadastro e sem envio de uso para fora.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/paineis/propensao.json
+    volumes:
+      - ./observabilidade/grafana/fontes:/etc/grafana/provisioning/datasources:ro
+      - ./observabilidade/grafana/provedores:/etc/grafana/provisioning/dashboards:ro
+      - ./observabilidade/grafana/paineis:/etc/grafana/paineis:ro
+      - grafana_dados:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+    cpus: 0.5
+
+volumes:
+  prometheus_dados:
+  grafana_dados:

@@ -1,4 +1,4 @@
-"""A linha de comando do P5, de ponta a ponta."""
+"""A linha de comando da Propensão a Pagamento, de ponta a ponta."""
 
 from __future__ import annotations
 
@@ -31,7 +31,9 @@ def test_treinar_grava_modelo_resultados_e_metricas(tmp_path, monkeypatch):
     assert (tmp_path / "modelo" / "cartao.json").exists()
     dados = json.loads((tmp_path / "resultados.json").read_text(encoding="utf-8"))
     assert dados["modelo_escolhido"]
-    assert 'tipo="linhas_treino"' in (metricas / "p5_treinar.prom").read_text(encoding="utf-8")
+    assert 'tipo="linhas_treino"' in (metricas / "propensao_treinar.prom").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_chave_mostra_so_o_hash_para_o_servidor():

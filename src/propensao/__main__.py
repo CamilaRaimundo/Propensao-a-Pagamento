@@ -2,4 +2,4 @@
 
 from propensao.cli import app
 
-app(prog_name="p5")
+app(prog_name="propensao")

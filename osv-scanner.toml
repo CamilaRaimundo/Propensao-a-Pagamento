@@ -1,0 +1,7 @@
+# Vulnerabilidade conhecida, sem versão corrigida, aceita com motivo e prazo.
+# Passou do prazo, o CI volta a reprovar e a decisão é refeita.
+
+[[IgnoredVulns]]
+id = "GHSA-fhjh-xqqj-cjf5" # CVE-2026-92786, LightGBM até 4.7.0
+ignoreUntil = 2027-03-01
+reason = "A falha exige carregar um modelo adulterado. A API só carrega o arquivo depois de conferir o SHA-256 contra o cartão (infrastructure/artefato.py), e o teste de artefato prova que o adulterado é recusado."

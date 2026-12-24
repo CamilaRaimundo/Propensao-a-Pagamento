@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 #
-# Imagem da API de score do P5.
+# Imagem da API de score da Propensão a Pagamento.
 #
 # Construir a partir da raiz do repositório:
 #
 #   docker build --target execucao -t propensao-api .
 #
 # Decisões:
-# * duas etapas: a de construção tem o uv, o git (a biblioteca comum e o P1
+# * duas etapas: a de construção tem o uv, o git (a biblioteca comum e o MIS de Recuperação de Crédito
 #   vêm do GitHub por tag) e compila; a final só tem o Python e o ambiente
 #   pronto, sem gerenciador de pacote, git nem compilador. As duas usam o
 #   mesmo Python 3.12.16 sobre Debian trixie, para o ambiente copiado rodar
@@ -26,7 +26,7 @@
 
 FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
 
-FROM python:3.12.16-trixie@sha256:cdc9be880719e3c7b313f29e76c1ace1732d0c3631bea462a113f8bd210302ab AS construcao
+FROM python:3.12.16-trixie@sha256:6a5147c10864953ec4f0bfb231392018cf6eef451f6226a1355f8009864d4a31 AS construcao
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -36,15 +36,16 @@ WORKDIR /app
 COPY . .
 RUN uv sync --no-dev --no-editable
 
-FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS execucao
-# A imagem oficial ainda traz o OpenSSL 3.5.9, com falhas de severidade alta
-# já corrigidas no repositório de segurança do Debian. Atualiza só esses
-# pacotes, com versão fixa, até a imagem base ser publicada com a correção.
+FROM python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS execucao
+# libgomp1 é o OpenMP que o LightGBM carrega: sem ele, a API nem importa. O
+# upgrade traz a correção de segurança que o Debian já publicou e a imagem base
+# ainda não tem. Sem versão presa de propósito: a versão antiga some do
+# repositório quando sai a correção, e o build quebraria justo nesse dia. Quem
+# confere o resultado é o Grype, no CI.
+# hadolint ignore=DL3008
 RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      openssl=3.5.10-1~deb13u1 \
-      libssl3t64=3.5.10-1~deb13u1 \
-      openssl-provider-legacy=3.5.10-1~deb13u1 \
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends libgomp1 \
  && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app

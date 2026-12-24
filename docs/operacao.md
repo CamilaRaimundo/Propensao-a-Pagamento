@@ -2,7 +2,7 @@
 
 Como a API é posta no ar, como se sabe se ela está bem e o que fazer quando
 um alerta dispara. As regras de alerta ficam em
-[`observabilidade/regras/slo-api.yml`](https://github.com/CamilaRaimundo/Portfolio-Ciencia-de-Dados/blob/main/observabilidade/regras/slo-api.yml)
+[`observabilidade/regras/slo-api.yml`](../observabilidade/regras/slo-api.yml)
 e são testadas pelo `promtool` no CI.
 
 ## Requisitos não funcionais
@@ -45,7 +45,14 @@ uv run python -m propensao treinar
 # 3. Subir a API endurecida (só leitura, sem root, sem capacidades).
 docker compose --profile api up -d --build
 curl -s localhost:8000/ready
+
+# 4. Com métricas, alertas e painel (Grafana em localhost:3000).
+docker compose --profile observabilidade up -d --build
 ```
+
+O CI sobe essa mesma pilha a cada mudança, roda
+[`tests/pilha/fumaca.py`](../tests/pilha/fumaca.py) contra ela e faz a varredura
+ativa do OWASP ZAP na API, com chave gerada na hora.
 
 O modelo é montado só leitura em `/modelo`, e a API recusa subir se o hash do
 `modelo.joblib` não bater com o cartão. Sem chave configurada, a API também não

@@ -12,6 +12,8 @@ cada score e monitoramento de drift.
 > **Dados simulados.** A carteira vem do gerador do MIS de Recuperação de Crédito, com semente fixa. Os
 > números abaixo valem para essa base e não descrevem nenhuma operação real.
 
+![Ganho de 0,059 de AUC sobre a regra, com intervalo de 0,053 a 0,065.](docs/resultado.png)
+
 ## Por que este projeto existe
 
 As vagas de cientista de dados pleno pedem três coisas que notebook nenhum
@@ -61,7 +63,7 @@ Contribuição média absoluta (TreeSHAP do próprio LightGBM), normalizada:
 
 ```mermaid
 flowchart LR
-    MIS de Recuperação de Crédito[gold do MIS de Recuperação de Crédito<br/>contratos, acionamentos,<br/>acordos, pagamentos] --> B[base no ponto do tempo<br/>1 linha = contrato x corte]
+    G[gold do MIS de Recuperação de Crédito<br/>contratos, acionamentos,<br/>acordos, pagamentos] --> B[base no ponto do tempo<br/>1 linha = contrato x corte]
     B --> D[divisão pelo tempo<br/>treino, validação, teste]
     D --> C[3 candidatos]
     C --> E[escolha na validação<br/>Gini com ECE no limite]
@@ -71,7 +73,7 @@ flowchart LR
     E --> ML[(MLflow<br/>SQLite local)]
 ```
 
-## Cinco decisões que caem em entrevista
+## Cinco decisões do projeto
 
 **1. Variável só com o passado.** Cada linha é um contrato numa data de corte,
 e as variáveis usam só o que aconteceu antes dela. O status final do acordo
@@ -110,8 +112,8 @@ compara cada variável com a amostra de referência guardada no cartão:
 | Acordos antes | 0,152 | atenção |
 | Demais 12 variáveis | até 0,086 | estável |
 
-O alerta em dias de atraso é o comportamento certo, e é uma boa conversa de
-entrevista: a carteira envelhece, então o número absoluto de dias cresce
+O alerta em dias de atraso é o comportamento certo, e mostra um
+efeito comum: a carteira envelhece, então o número absoluto de dias cresce
 sozinho, enquanto a faixa de atraso (PSI 0,003) fica estável. O próximo passo
 seria trocar a variável absoluta por uma relativa ao corte ou retreinar com
 cortes mais recentes. O score em "atenção" mostra que a mudança chega à
@@ -181,8 +183,11 @@ uv run python -m propensao chave        # gera chave de API e o hash para o serv
 export PROPENSAO_CHAVES_SHA256=<hash mostrado pelo comando chave>
 uv run uvicorn --factory propensao.api.app:criar_app --port 8000
 
-# ou em contêiner endurecido, a partir da raiz do repositório
+# ou em contêiner endurecido (antes: cp .env.example .env e colar o hash da chave)
 docker compose --profile api up -d --build
+
+# API com Prometheus (localhost:9090) e painel no Grafana (localhost:3000)
+docker compose --profile observabilidade up -d --build
 
 # Execuções registradas
 uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
@@ -194,7 +199,7 @@ uv run mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
 uv run pytest
 ```
 
-63 testes, em cinco grupos:
+69 testes, em seis grupos:
 
 | Grupo | O que prova |
 | --- | --- |
@@ -203,6 +208,7 @@ uv run pytest
 | API | 401 sem chave, 429 no limite, campo fora do contrato recusado, cabeçalhos de segurança, documentação desligada |
 | Artefato e drift | modelo adulterado não carrega; cartão sem identificador de contrato; carteira mais velha dispara alerta |
 | Operação | Problem Details sem eco do valor, 413 acima de 1 MB, métricas RED e de negócio sem dado de contrato, span por requisição, linha de comando de ponta a ponta |
+| Pilha | toda métrica citada em alerta ou painel existe na API; alerta aponta para runbook que existe; todo erro da API está em [docs/erros.md](docs/erros.md); compose sem privilégio e só com porta local |
 
 ## Segurança e LGPD
 

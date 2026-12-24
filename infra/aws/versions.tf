@@ -1,4 +1,4 @@
-# Infraestrutura da API de score (P5) na AWS.
+# Infraestrutura da API de score (Propensão a Pagamento) na AWS.
 #
 # O estado fica num bucket S3 com trava nativa (use_lockfile), configurado no
 # `tofu init -backend-config=...` para nenhum nome de conta ficar no código.

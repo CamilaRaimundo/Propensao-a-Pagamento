@@ -1,0 +1,3 @@
+# Regras do ZAP para a varredura ativa da API: id<TAB>IGNORE|WARN|FAIL<TAB>motivo.
+100000	IGNORE	Resposta 4xx é o comportamento certo para entrada inventada pelo ZAP
+10049	IGNORE	A API já responde com Cache-Control: no-store

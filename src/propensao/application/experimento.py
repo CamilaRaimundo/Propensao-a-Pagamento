@@ -71,9 +71,9 @@ def rodar(
 
 
 def base_da_gold(gold: Mapping[str, pd.DataFrame], config: Configuracao) -> pd.DataFrame:
-    """Base de modelagem a partir de uma camada gold já gravada pelo P1.
+    """Base de modelagem a partir de uma camada gold já gravada pelo MIS de Recuperação de Crédito.
 
-    É o caminho do orquestrador (P9): o modelo treina sobre o mesmo dado que o
+    É o caminho do orquestrador (Orquestração com Dagster): o modelo treina sobre o mesmo dado que o
     painel mostra, e não sobre uma base gerada à parte.
     """
     eventos = Eventos.da_gold(gold)

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://propensao-a-pagamento.vercel.app/sitemap.xml

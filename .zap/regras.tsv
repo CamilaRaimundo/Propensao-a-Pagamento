@@ -1,0 +1,5 @@
+# Regras do ZAP: id<TAB>IGNORE|WARN|FAIL<TAB>motivo. O site é estático, sem login nem dado de usuário.
+10015	IGNORE	Cache-Control: conteúdo público, o HTML já sai com revalidação obrigatória
+10049	IGNORE	Conteúdo público pode ficar em cache
+10050	IGNORE	Resposta servida pela CDN da hospedagem, esperado em site estático
+10098	IGNORE	A hospedagem libera leitura de arquivo estático por outra origem; não há cookie nem sessão

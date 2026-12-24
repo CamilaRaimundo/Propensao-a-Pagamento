@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A API de score do P5 precisa de um lugar para rodar que mostre o que se pede de
+A API de score da Propensão a Pagamento precisa de um lugar para rodar que mostre o que se pede de
 dado em produção: contêiner, segredo fora do código, TLS, log centralizado,
 alerta, deploy sem chave fixa e custo sob controle. O portfólio não tem conta
 paga, então a infraestrutura precisa ser provada sem ser aplicada.

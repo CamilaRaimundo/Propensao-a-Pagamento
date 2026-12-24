@@ -1,5 +1,5 @@
 {
-  "dados": "simulados (base do P1)",
+  "dados": "simulados (base do MIS de Recuperação de Crédito)",
   "diferenca_de_auc_para_a_regra": {
     "ic95_alto": 0.06502744570874305,
     "ic95_baixo": 0.053372319199282175,
@@ -28,7 +28,7 @@
   },
   "modelo_escolhido": "lightgbm",
   "motivo_da_escolha": "maior Gini entre os candidatos com ECE até 0.0128; fora por calibração: logistica, regra_da_operacao",
-  "projeto": "p5-propensao-pagamento",
+  "projeto": "Propensao-a-Pagamento",
   "sha256_modelo": "15b9838fc4c4d0057188a3efa7cacd60b6580578c7e620ec34297dbe51a7e427",
   "taxa_de_pagamento_por_corte_no_teste": {
     "2025-11-01": 0.22475,
