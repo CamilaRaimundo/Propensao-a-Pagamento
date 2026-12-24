@@ -1,4 +1,4 @@
-# Deploy da API de score (P5) na AWS.
+# Deploy da API de score (Propensão a Pagamento) na AWS.
 #
 # Só roda à mão e só dentro de um ambiente protegido do GitHub (homologacao ou
 # producao), que exige aprovação antes de o job começar. A credencial da AWS

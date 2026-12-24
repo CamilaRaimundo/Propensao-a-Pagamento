@@ -1,4 +1,4 @@
-# Guia de estudo do P5
+# Guia de estudo da Propensão a Pagamento
 
 Este é o projeto que leva você de "analista que faz painel" para "cientista de
 dados que coloca modelo em produção". Em entrevista, a pergunta não vai ser
