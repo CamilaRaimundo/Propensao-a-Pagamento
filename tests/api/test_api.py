@@ -144,6 +144,7 @@ class TestOperacao:
     def test_cabecalhos_de_seguranca(self, cliente):
         resposta = cliente.get("/health")
         assert resposta.headers["X-Content-Type-Options"] == "nosniff"
+        assert resposta.headers["Cross-Origin-Resource-Policy"] == "same-origin"
         assert resposta.headers["X-Frame-Options"] == "DENY"
         assert "default-src 'none'" in resposta.headers["Content-Security-Policy"]
 

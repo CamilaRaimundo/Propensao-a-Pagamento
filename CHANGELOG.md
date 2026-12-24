@@ -23,6 +23,7 @@ O que mudou em cada publicação, da mais nova para a mais antiga.
 - A imagem da API não subia: faltava o `libgomp1`, que o LightGBM carrega. Agora o CI sobe o contêiner e chama a API, e não só constrói a imagem.
 - Imagem base atualizada, com as correções de segurança do Debian aplicadas no build.
 - O campo `type` dos erros apontava para uma página que não existia mais.
+- A API agora manda `Cross-Origin-Resource-Policy`, o único aviso que restava na varredura do ZAP.
 
 ## 05/12/2026
 
